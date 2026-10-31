@@ -1,0 +1,23 @@
+# Secrets : ne jamais pousser sur GitHub
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Backend (Java / Maven)
+target/
+*.class
+*.jar
+*.log
+
+# Frontend (Node)
+node_modules/
+dist/
+build/
+
+# Editeurs et système
+.idea/
+.vscode/
+*.iml
+Thumbs.db
