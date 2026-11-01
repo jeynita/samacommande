@@ -1,5 +1,8 @@
 package sn.samacommande.samacommande.user;
 
+import java.time.Duration;
+import java.time.Instant;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -42,6 +45,12 @@ public class User {
     @Column(name = "is_suspended", nullable = false)
     private boolean suspended;
 
+    @Column(name = "failed_attempts", nullable = false)
+    private int failedAttempts;
+
+    @Column(name = "locked_until")
+    private Instant lockedUntil;
+
     protected User() {
         // requis par JPA
     }
@@ -65,4 +74,21 @@ public class User {
     public boolean isCourier() { return courier; }
     public boolean isAdmin() { return admin; }
     public boolean isSuspended() { return suspended; }
+
+    public boolean isLocked(Instant now) {
+        return lockedUntil != null && lockedUntil.isAfter(now);
+    }
+
+    public void registerFailure(int maxAttempts, Duration lockDuration, Instant now) {
+        failedAttempts++;
+        if (failedAttempts >= maxAttempts) {
+            lockedUntil = now.plus(lockDuration);
+            failedAttempts = 0;
+        }
+    }
+
+    public void resetFailures() {
+        failedAttempts = 0;
+        lockedUntil = null;
+    }
 }
