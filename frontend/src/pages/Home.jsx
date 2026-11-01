@@ -4,13 +4,13 @@ import { useReveal } from '../hooks/useReveal'
 import Header from '../components/Header'
 import TripCard from '../components/TripCard'
 
-export default function Home({ user }) {
+export default function Home({ user, onLogout }) {
   const ref = useRef(null)
   useReveal(ref)
 
   return (
     <div ref={ref} className="pb-10">
-      <Header user={user} />
+      <Header user={user} onLogout={onLogout} />
 
       <section className="mx-4 rounded-3xl bg-gradient-to-br from-brand to-sun p-6 lg:mx-10 lg:p-10">
         <p className="text-sm font-bold opacity-80">Salut {user.firstName} 👋</p>
