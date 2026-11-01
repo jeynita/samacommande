@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #ff5a1f;
+  --color-brand-dark: #e64a12;
+  --color-sun: #ffc83d;
+  --color-ink: #17151f;
+  --color-cream: #fff7ed;
+}
+
+body {
+  @apply bg-cream font-sans text-ink antialiased;
+}
