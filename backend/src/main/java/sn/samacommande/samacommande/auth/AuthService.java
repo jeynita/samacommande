@@ -59,4 +59,10 @@ public class AuthService {
         users.save(user);
         return user;
     }
+
+    @Transactional(readOnly = true)
+    public User get(Long id) {
+        return users.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    }
 }
