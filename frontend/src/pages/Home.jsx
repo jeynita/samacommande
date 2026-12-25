@@ -1,10 +1,11 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { getShops, getTrips } from '../api'
 import Icon from '../components/Icon'
 import Header from '../components/Header'
 import TripCard from '../components/TripCard'
+import CourierShortcut from '../components/CourierShortcut'
 import TripDetails from './TripDetails'
 import MyOrders from './MyOrders'
 import CourierTrips from './CourierTrips'
@@ -121,6 +122,8 @@ export default function Home({ user, onLogout }) {
         <>
           {activeTab === 'trips' ? (
             <main className="mx-auto max-w-6xl px-4 pb-8 pt-5 sm:px-8 lg:px-10">
+
+              {user?.courier && <CourierShortcut onOpen={() => setActiveTab('courier')} />}
 
               <section className="js-home-hero relative isolate mb-9 overflow-hidden rounded-[30px] bg-[#292721] px-6 py-8 text-white sm:px-9 sm:py-10">
                 <div className="pointer-events-none absolute -right-12 -top-16 -z-10 h-64 w-64 rounded-full bg-brand/25 blur-3xl" />

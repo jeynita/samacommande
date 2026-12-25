@@ -110,7 +110,7 @@ export default function CourierOrders() {
         </div>
       ) : (
         <div className="space-y-4">
-          {orders.map((order) => {
+          {[...orders].sort((a, b) => ['DELIVERED', 'CANCELLED'].includes(a.status) - ['DELIVERED', 'CANCELLED'].includes(b.status)).map((order) => {
             const pending = order.status === 'PENDING_PAYMENT'
             const paid = order.status === 'PAID'
 

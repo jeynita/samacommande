@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { createTrip, getMyCourierProfile, getShops } from '../api'
@@ -233,6 +233,7 @@ export default function CourierTrips({ onCreated }) {
   if (loading) {
     return (
       <main className="grid min-h-[60vh] place-items-center bg-[#F6F5F0] px-5 text-sm text-[#77766F]">
+      <CourierOrders />
         <div className="text-center">
           <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-[3px] border-[#E5D9CB] border-t-brand" />
           Préparation de ton espace livreur...
