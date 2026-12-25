@@ -125,24 +125,19 @@ export default function Home({ user, onLogout }) {
               <section className="js-home-hero relative isolate mb-9 overflow-hidden rounded-[30px] bg-[#292721] px-6 py-8 text-white sm:px-9 sm:py-10">
                 <div className="pointer-events-none absolute -right-12 -top-16 -z-10 h-64 w-64 rounded-full bg-brand/25 blur-3xl" />
                 <div className="relative z-10 max-w-xl">
-                  <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-[#F4D9C6]">
-                    <span className="h-2 w-2 rounded-full bg-[#E99A65]" />
-                    La vie étudiante, en plus simple
-                  </div>
 
                   <p className="text-sm text-white/65">
                     Bonjour {firstName}
                   </p>
 
                   <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-                    Tes envies,
+                    Une course ?
                     <br />
-                    <span className="text-[#F0A477]">on s'en occupe.</span>
+                    <span className="text-[#F0A477]">Un étudiant s'en charge.</span>
                   </h1>
 
                   <p className="mt-4 max-w-md text-sm leading-6 text-white/65 sm:text-base">
-                    Découvre tes boutiques préférées, choisis tes produits
-                    et fais-toi livrer directement sur le campus.
+                    Commande, on te livre dans ta chambre.
                   </p>
 
                   <button
@@ -163,22 +158,10 @@ export default function Home({ user, onLogout }) {
               <section id="shops" className="mb-12 scroll-mt-6">
                 <div className="mb-5 flex items-end justify-between gap-3">
                   <div>
-                    <p className="mb-1 text-xs font-semibold uppercase tracking-[0.15em] text-[#C17B50]">
-                      Fais ton choix
-                    </p>
                     <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                      Boutiques à découvrir
+                      Boutiques
                     </h2>
-                    <p className="mt-1 text-sm text-[#89857D]">
-                      Trouve ce qui te fait envie.
-                    </p>
                   </div>
-
-                  {!loadingShops && !shopError && (
-                    <span className="shrink-0 rounded-full bg-[#F0E9E0] px-3 py-1.5 text-xs font-bold text-[#8B654B]">
-                      {shops.length} boutique{shops.length > 1 ? 's' : ''}
-                    </span>
-                  )}
                 </div>
 
                 {loadingShops ? (
@@ -224,22 +207,10 @@ export default function Home({ user, onLogout }) {
               <section id="available-trips" className="scroll-mt-6">
                 <div className="mb-5 flex items-end justify-between gap-3">
                   <div>
-                    <p className="mb-1 text-xs font-semibold uppercase tracking-[0.15em] text-[#C17B50]">
-                      Livraison sur le campus
-                    </p>
                     <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                      Trajets disponibles
+                      Trajets en cours
                     </h2>
-                    <p className="mt-1 text-sm text-[#89857D]">
-                      Consulte les trajets proposés par les étudiants.
-                    </p>
                   </div>
-
-                  {!loading && !error && (
-                    <span className="shrink-0 rounded-full bg-[#F0E9E0] px-3 py-1.5 text-xs font-bold text-[#8B654B]">
-                      {trips.length} trajet{trips.length > 1 ? 's' : ''}
-                    </span>
-                  )}
                 </div>
 
                 {loading ? (

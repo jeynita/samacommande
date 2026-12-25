@@ -49,6 +49,13 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
     (trip) => trip.shops?.includes(shop.name)
   )
 
+  const count = items.reduce((sum, product) => sum + quantities[product.id], 0)
+
+  function goToNextStep() {
+    document.getElementById(selectedTrip ? 'paiement' : 'trajets')
+      ?.scrollIntoView({ block: 'start' })
+  }
+
   async function submitOrder() {
     if (!selectedTrip || items.length === 0) return
 
@@ -89,7 +96,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
   }
 
   return (
-    <main className="mx-auto min-h-[75vh] max-w-3xl px-4 pb-12 pt-7 sm:px-8">
+    <main className="mx-auto min-h-[75vh] max-w-3xl px-4 pb-32 pt-7 sm:px-8">
       <button onClick={onBack} className="mb-6 text-sm font-semibold text-[#A96843]">
         ← Retour aux boutiques
       </button>
@@ -158,7 +165,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
       )}
 
       {items.length > 0 && (
-        <section className="mt-7">
+        <section id="trajets" className="mt-7">
           <h2 className="text-xl font-bold">Choisis ton trajet</h2>
           <p className="mt-1 text-sm text-[#89857D]">Ces livreurs proposent de passer dans cette boutique.</p>
 
@@ -189,7 +196,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
       )}
 
       {selectedTrip && items.length > 0 && (
-        <section className="mt-5 rounded-3xl border border-[#ECE8E0] bg-white p-5">
+        <section id="paiement" className="mt-5 rounded-3xl border border-[#ECE8E0] bg-white p-5">
           <h2 className="mb-4 font-bold">Mode de paiement</h2>
           <div className="grid grid-cols-2 gap-3">
             {[
@@ -240,6 +247,20 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
             </div>
           )}
         </section>
+      )}
+
+      {count > 0 && (
+        <div className="fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto max-w-md">
+          <button type="button" onClick={goToNextStep}
+            className="flex min-h-14 w-full items-center justify-between gap-3 rounded-full bg-[#252421] px-6 text-white shadow-xl shadow-black/20 active:scale-[0.99]">
+            <span className="text-sm font-semibold">
+              {count} article{count > 1 ? 's' : ''} · {formatPrice(subtotal + (selectedTrip?.deliveryFee || 0))}
+            </span>
+            <span className="text-sm font-bold text-[#F0A477]">
+              {selectedTrip ? 'Payer' : 'Choisir un trajet'}
+            </span>
+          </button>
+        </div>
       )}
     </main>
   )

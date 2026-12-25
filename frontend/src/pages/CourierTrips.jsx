@@ -312,9 +312,7 @@ export default function CourierTrips({ onCreated }) {
               </div>
 
               <h1 className="mt-5 max-w-[300px] text-[34px] font-black leading-[1.04] tracking-[-0.045em] sm:text-[43px]">
-                Ton trajet.
-                <span className="block text-[#E6A27E]">Tes horaires.</span>
-                Ton organisation.
+                Nouveau trajet
               </h1>
 
               <p className="mt-3 max-w-[280px] text-xs leading-5 text-[#B9B6AB]">
@@ -355,7 +353,7 @@ export default function CourierTrips({ onCreated }) {
                   01 / Planning
                 </p>
                 <h2 className="mt-1 text-xl font-extrabold tracking-tight">
-                  Le bon timing.
+                  Horaires
                 </h2>
                 <p className="mt-1 text-xs text-[#858178]">
                   Définis les étapes de ton trajet.
@@ -432,7 +430,7 @@ export default function CourierTrips({ onCreated }) {
                   02 / Capacité
                 </p>
                 <h2 className="mt-1 text-xl font-extrabold tracking-tight">
-                  Ton volume de commandes.
+                  Nombre de commandes max
                 </h2>
                 <p className="mt-1 text-xs text-[#858178]">
                   Combien de commandes peux-tu gérer ?
@@ -490,7 +488,7 @@ export default function CourierTrips({ onCreated }) {
                   03 / Itinéraire
                 </p>
                 <h2 className="mt-1 text-xl font-extrabold tracking-tight">
-                  Tes points de collecte.
+                  Boutiques
                 </h2>
                 <p className="mt-1 text-xs text-[#858178]">
                   Choisis les boutiques desservies.
@@ -615,13 +613,9 @@ export default function CourierTrips({ onCreated }) {
               </span>
             </button>
 
-            <p className="pt-2 text-center text-[9px] font-medium text-[#89857D]">
-              Tu gardes le contrôle de tes horaires et de ta capacité.
-            </p>
           </div>
         </form>
       </div>
     </main>
   )
 }
-

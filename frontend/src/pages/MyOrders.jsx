@@ -39,13 +39,7 @@ export default function MyOrders({ refreshKey }) {
   return (
     <main className="mx-auto min-h-[70vh] max-w-3xl px-4 pb-10 pt-8 sm:px-8">
       <div className="mb-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#C17B50]">
-          Ton espace
-        </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight">Mes commandes</h1>
-        <p className="mt-1 text-sm text-[#89857D]">
-          Retrouve ici toutes tes commandes.
-        </p>
       </div>
 
       {loading ? (

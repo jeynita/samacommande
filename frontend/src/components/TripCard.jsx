@@ -45,7 +45,7 @@ export default function TripCard({ trip, onOrder }) {
           onClick={() => onOrder(trip)}
           className="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-[#D8D5CF]"
         >
-          Voir le trajet
+          Commander
         </button>
       </div>
     </article>
