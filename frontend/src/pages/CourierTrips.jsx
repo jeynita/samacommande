@@ -233,7 +233,6 @@ export default function CourierTrips({ onCreated }) {
   if (loading) {
     return (
       <main className="grid min-h-[60vh] place-items-center bg-[#F6F5F0] px-5 text-sm text-[#77766F]">
-      <CourierOrders />
         <div className="text-center">
           <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-[3px] border-[#E5D9CB] border-t-brand" />
           Préparation de ton espace livreur...
@@ -275,6 +274,7 @@ export default function CourierTrips({ onCreated }) {
       className="min-h-screen overflow-clip bg-[#F6F5F0] px-3 pb-32 pt-5 text-[#24231F] sm:px-6 sm:pt-8"
     >
       <div className="mx-auto max-w-2xl">
+        <CourierOrders />
 
         {/* HEADER */}
         <header className="js-header mb-7 flex items-center justify-between px-1">

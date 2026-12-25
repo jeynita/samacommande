@@ -60,6 +60,12 @@ public class OrderService {
                 HttpStatus.NOT_FOUND, "Trajet introuvable."
             ));
 
+        if (trip.getCourier().getUserId().equals(studentId)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Tu ne peux pas commander sur ton propre trajet."
+            );
+        }
+
         Instant now = Instant.now();
 
         if (trip.getStatus() != TripStatus.OPEN || !trip.getClosesAt().isAfter(now)) {
@@ -232,7 +238,9 @@ public class OrderService {
     @Transactional
     public OrderResponse markDelivered(Long courierUserId, Long orderId) {
         Order order = lockForCourier(courierUserId, orderId);
-        require(order, OrderStatus.DELIVERING, "La commande n'est pas en livraison.");
+        if (order.getStatus() != OrderStatus.DELIVERING) {
+            require(order, OrderStatus.PAID, "La commande doit d'abord etre payee.");
+        }
         order.markDelivered();
         return OrderResponse.from(order);
     }

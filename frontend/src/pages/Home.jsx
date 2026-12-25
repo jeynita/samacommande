@@ -13,7 +13,8 @@ import CourierTrips from './CourierTrips'
 
 export default function Home({ user, onLogout }) {
   const [shops, setShops] = useState([])
-  const [trips, setTrips] = useState([])
+  const [allTrips, setTrips] = useState([])
+  const trips = allTrips.filter((trip) => trip.courierId !== user?.id)
   const [selectedShop, setSelectedShop] = useState(null)
   const [activeTab, setActiveTab] = useState('trips')
   const [refreshOrders, setRefreshOrders] = useState(0)

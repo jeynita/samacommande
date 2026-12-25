@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { confirmOrderPayment, getCourierOrders, markDelivered, startDelivery } from '../api'
+import { confirmOrderPayment, getCourierOrders, markDelivered } from '../api'
 
 const formatPrice = (amount) =>
   `${new Intl.NumberFormat('fr-FR').format(amount)} FCFA`
@@ -99,7 +99,7 @@ export default function CourierOrders() {
         <p className="py-6 text-center text-sm text-[#89857D]">
           Chargement des commandes...
         </p>
-      ) : orders.length === 0 ? (
+      ) : !orders.some((o) => !['DELIVERED', 'CANCELLED'].includes(o.status)) ? (
         <div className="rounded-2xl bg-[#F8F7F4] px-4 py-8 text-center">
           <p className="font-semibold text-[#454239]">
             Aucune commande pour le moment
@@ -110,7 +110,7 @@ export default function CourierOrders() {
         </div>
       ) : (
         <div className="space-y-4">
-          {[...orders].sort((a, b) => ['DELIVERED', 'CANCELLED'].includes(a.status) - ['DELIVERED', 'CANCELLED'].includes(b.status)).map((order) => {
+          {orders.filter((o) => !['DELIVERED', 'CANCELLED'].includes(o.status)).map((order) => {
             const pending = order.status === 'PENDING_PAYMENT'
             const paid = order.status === 'PAID'
 
@@ -140,6 +140,13 @@ export default function CourierOrders() {
                   >
                     {{ PENDING_PAYMENT: 'Paiement attendu', PAID: 'Payée', DELIVERING: 'En livraison', DELIVERED: 'Livrée', CANCELLED: 'Annulée' }[order.status] || order.status}
                   </span>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-[#F8F7F4] p-3">
+                  <span className="min-w-0 truncate font-semibold text-[#25241F]">{order.studentName}</span>
+                  <a href={`tel:${order.studentPhone}`} className="shrink-0 py-2 text-sm font-bold text-brand underline">
+                    {order.studentPhone}
+                  </a>
                 </div>
 
                 <div className="my-4 space-y-2">
@@ -204,10 +211,10 @@ export default function CourierOrders() {
                   <button
                     type="button"
                     disabled={processing === order.id}
-                    onClick={() => advance(order.id, paid ? startDelivery : markDelivered)}
+                    onClick={() => advance(order.id, markDelivered)}
                     className="mt-4 w-full rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
                   >
-                    {paid ? 'Partir en livraison' : 'Marquer comme livrée'}
+                    {'Marquer comme livrée'}
                   </button>
                 )}
               </article>

@@ -5,6 +5,7 @@ import java.util.List;
 
 public record TripResponse(
     Long id,
+    Long courierId,
     String courierFirstName,
     char pavilion,
     int roomNumber,
@@ -20,6 +21,7 @@ public record TripResponse(
 
         return new TripResponse(
             trip.getId(),
+            trip.getCourier().getUserId(),
             user.getFirstName(),
             user.getPavilion(),
             user.getRoomNumber(),
