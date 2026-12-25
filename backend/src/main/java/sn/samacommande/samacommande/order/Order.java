@@ -100,6 +100,19 @@ public class Order {
         this.paidAt = Instant.now();
     }
 
+    public void cancel() {
+        this.status = OrderStatus.CANCELLED;
+    }
+
+    public void startDelivery() {
+        this.status = OrderStatus.DELIVERING;
+    }
+
+    public void markDelivered() {
+        this.status = OrderStatus.DELIVERED;
+        this.deliveredAt = Instant.now();
+    }
+
     public Long getId() { return id; }
     public Trip getTrip() { return trip; }
     public Shop getShop() { return shop; }

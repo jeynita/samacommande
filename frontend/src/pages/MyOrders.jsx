@@ -1,5 +1,5 @@
-﻿import { useEffect, useState } from 'react'
-import { getMyOrders } from '../api'
+import { useEffect, useState } from 'react'
+import { cancelOrder, getMyOrders } from '../api'
 import Icon from '../components/Icon'
 import { formatPrice } from '../lib/format'
 
@@ -35,6 +35,16 @@ export default function MyOrders({ refreshKey }) {
     loadOrders()
     return () => { active = false }
   }, [refreshKey])
+
+  async function cancel(orderId) {
+    if (!window.confirm('Annuler la commande ? Ne le fais pas si tu as déjà payé.')) return
+    try {
+      const updated = await cancelOrder(orderId)
+      setOrders((current) => current.map((order) => order.id === orderId ? updated : order))
+    } catch (err) {
+      window.alert(err.message)
+    }
+  }
 
   return (
     <main className="mx-auto min-h-[70vh] max-w-3xl px-4 pb-10 pt-8 sm:px-8">
@@ -95,6 +105,12 @@ export default function MyOrders({ refreshKey }) {
               <p className="mt-3 text-xs text-[#89857D]">
                 Livreur : {order.courierFirstName || 'À confirmer'} · Chambre {order.deliveryRoom}{order.deliveryPavilion}
               </p>
+              {order.status === 'PENDING_PAYMENT' && (
+                <button type="button" onClick={() => cancel(order.id)}
+                  className="mt-4 w-full rounded-xl border border-[#EAE7E0] px-4 py-3 text-sm font-semibold text-red-700">
+                  Annuler la commande
+                </button>
+              )}
             </article>
           ))}
         </div>

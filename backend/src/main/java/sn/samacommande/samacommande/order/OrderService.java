@@ -188,7 +188,7 @@ public class OrderService {
 
     @Transactional
     public OrderResponse confirmPayment(Long courierUserId, Long orderId) {
-        Order order = orders.findById(orderId)
+        Order order = orders.findForUpdate(orderId)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Commande introuvable."
             ));
@@ -208,5 +208,51 @@ public class OrderService {
         order.confirmPayment();
 
         return OrderResponse.from(order);
+    }
+
+    @Transactional
+    public OrderResponse cancel(Long studentId, Long orderId) {
+        Order order = lock(orderId);
+        if (!order.getStudent().getId().equals(studentId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Ce n'est pas ta commande.");
+        }
+        require(order, OrderStatus.PENDING_PAYMENT, "Cette commande ne peut plus être annulée.");
+        order.cancel();
+        return OrderResponse.from(order);
+    }
+
+    @Transactional
+    public OrderResponse startDelivery(Long courierUserId, Long orderId) {
+        Order order = lockForCourier(courierUserId, orderId);
+        require(order, OrderStatus.PAID, "La commande doit d'abord être payée.");
+        order.startDelivery();
+        return OrderResponse.from(order);
+    }
+
+    @Transactional
+    public OrderResponse markDelivered(Long courierUserId, Long orderId) {
+        Order order = lockForCourier(courierUserId, orderId);
+        require(order, OrderStatus.DELIVERING, "La commande n'est pas en livraison.");
+        order.markDelivered();
+        return OrderResponse.from(order);
+    }
+
+    private Order lock(Long orderId) {
+        return orders.findForUpdate(orderId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Commande introuvable."));
+    }
+
+    private Order lockForCourier(Long courierUserId, Long orderId) {
+        Order order = lock(orderId);
+        if (!order.getTrip().getCourier().getUserId().equals(courierUserId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cette livraison n'est pas la tienne.");
+        }
+        return order;
+    }
+
+    private void require(Order order, OrderStatus expected, String message) {
+        if (order.getStatus() != expected) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, message);
+        }
     }
 }

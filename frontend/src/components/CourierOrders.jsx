@@ -1,5 +1,5 @@
-﻿import { useEffect, useState } from 'react'
-import { confirmOrderPayment, getCourierOrders } from '../api'
+import { useEffect, useState } from 'react'
+import { confirmOrderPayment, getCourierOrders, markDelivered, startDelivery } from '../api'
 
 const formatPrice = (amount) =>
   `${new Intl.NumberFormat('fr-FR').format(amount)} FCFA`
@@ -50,6 +50,19 @@ export default function CourierOrders() {
       )
     } catch (err) {
       setError(err.message || 'Impossible de confirmer le paiement.')
+    } finally {
+      setProcessing(null)
+    }
+  }
+
+  async function advance(orderId, action) {
+    try {
+      setProcessing(orderId)
+      setError('')
+      const updated = await action(orderId)
+      setOrders((current) => current.map((order) => order.id === orderId ? updated : order))
+    } catch (err) {
+      setError(err.message)
     } finally {
       setProcessing(null)
     }
@@ -125,7 +138,7 @@ export default function CourierOrders() {
                           : 'bg-[#F1F0EC] text-[#68645B]'
                     }`}
                   >
-                    {paid ? 'Payée' : pending ? 'Paiement attendu' : order.status}
+                    {{ PENDING_PAYMENT: 'Paiement attendu', PAID: 'Payée', DELIVERING: 'En livraison', DELIVERED: 'Livrée', CANCELLED: 'Annulée' }[order.status] || order.status}
                   </span>
                 </div>
 
@@ -185,6 +198,16 @@ export default function CourierOrders() {
                     {processing === order.id
                       ? 'Confirmation...'
                       : 'Confirmer le paiement reçu'}
+                  </button>
+                )}
+                {(paid || order.status === 'DELIVERING') && (
+                  <button
+                    type="button"
+                    disabled={processing === order.id}
+                    onClick={() => advance(order.id, paid ? startDelivery : markDelivered)}
+                    className="mt-4 w-full rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                  >
+                    {paid ? 'Partir en livraison' : 'Marquer comme livrée'}
                   </button>
                 )}
               </article>

@@ -1,4 +1,4 @@
-﻿const MESSAGES = {
+const MESSAGES = {
   400: 'Champs invalides.',
   401: 'Session expirée. Reconnecte-toi.',
   403: 'Accès refusé.',
@@ -81,4 +81,9 @@ export const createTrip = (data) => request('/api/trips', {
   data,
 })
 
+const orderAction = (action) => (orderId) =>
+  request(`/api/orders/${orderId}/${action}`, { method: 'POST' })
 
+export const cancelOrder = orderAction('cancel')
+export const startDelivery = orderAction('start-delivery')
+export const markDelivered = orderAction('delivered')

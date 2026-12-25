@@ -44,4 +44,19 @@ public class OrderController {
     ) {
         return service.confirmPayment(Long.valueOf(jwt.getSubject()), orderId);
     }
+
+    @PostMapping("/{orderId}/cancel")
+    public OrderResponse cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable Long orderId) {
+        return service.cancel(Long.valueOf(jwt.getSubject()), orderId);
+    }
+
+    @PostMapping("/{orderId}/start-delivery")
+    public OrderResponse startDelivery(@AuthenticationPrincipal Jwt jwt, @PathVariable Long orderId) {
+        return service.startDelivery(Long.valueOf(jwt.getSubject()), orderId);
+    }
+
+    @PostMapping("/{orderId}/delivered")
+    public OrderResponse markDelivered(@AuthenticationPrincipal Jwt jwt, @PathVariable Long orderId) {
+        return service.markDelivered(Long.valueOf(jwt.getSubject()), orderId);
+    }
 }
