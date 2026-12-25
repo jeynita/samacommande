@@ -1,0 +1,456 @@
+import { useEffect, useState } from 'react'
+import { createTrip, getMyCourierProfile, getShops } from '../api'
+
+function todayDate() {
+  const date = new Date()
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate())
+}
+
+function timeToDate(time, previousDay = false) {
+  const date = todayDate()
+  const [hours, minutes] = time.split(':').map(Number)
+  date.setHours(hours, minutes, 0, 0)
+  if (previousDay) date.setDate(date.getDate() - 1)
+  return date
+}
+
+function formatTime(date) {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+}
+
+export default function CourierTrips({ onCreated }) {
+  const [profile, setProfile] = useState(null)
+  const [shops, setShops] = useState([])
+  const [departure, setDeparture] = useState('')
+  const [closing, setClosing] = useState('')
+  const [closingPreviousDay, setClosingPreviousDay] = useState(false)
+  const [closingManuallySet, setClosingManuallySet] = useState(false)
+  const [maxOrders, setMaxOrders] = useState('10')
+  const [selectedShops, setSelectedShops] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+
+  const todayLabel = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date())
+
+  useEffect(() => {
+    Promise.all([getMyCourierProfile(), getShops()])
+      .then(([courier, availableShops]) => {
+        setProfile(courier)
+        setShops(availableShops)
+      })
+      .catch((err) => setError(err.message || 'Impossible de charger ton espace livreur.'))
+      .finally(() => setLoading(false))
+  }, [])
+
+  function suggestClosing(time) {
+    if (!time) return
+    const date = timeToDate(time)
+    date.setMinutes(date.getMinutes() - 30)
+    setClosing(formatTime(date))
+    setClosingPreviousDay(date.getDate() !== todayDate().getDate())
+    setClosingManuallySet(false)
+  }
+
+  function handleDepartureChange(value) {
+    setDeparture(value)
+    if (!closingManuallySet) suggestClosing(value)
+    setError('')
+    setSuccess('')
+  }
+
+  function resetClosingSuggestion() {
+    if (departure) suggestClosing(departure)
+  }
+
+  function toggleShop(id) {
+    setSelectedShops((current) =>
+      current.includes(id)
+        ? current.filter((shopId) => shopId !== id)
+        : [...current, id]
+    )
+    setError('')
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    setError('')
+    setSuccess('')
+
+    if (!departure || !closing) {
+      setError('Choisis ton heure de départ et vérifie la clôture des commandes.')
+      return
+    }
+
+    const departureDate = timeToDate(departure)
+    const closingDate = timeToDate(closing, closingPreviousDay)
+
+    if (departureDate <= new Date()) {
+      setError('L’heure de départ doit être dans le futur.')
+      return
+    }
+
+    if (closingDate >= departureDate) {
+      setError('La clôture des commandes doit précéder ton départ.')
+      return
+    }
+
+    if (closingDate <= new Date()) {
+      setError('L’heure de clôture est déjà passée. Choisis une autre heure.')
+      return
+    }
+
+    if (selectedShops.length === 0) {
+      setError('Sélectionne au moins une boutique.')
+      return
+    }
+
+    if (maxOrders.trim() && (!Number.isInteger(Number(maxOrders)) || Number(maxOrders) < 1)) {
+      setError('La capacité doit être un nombre entier supérieur à zéro.')
+      return
+    }
+
+    const payload = {
+      departsAt: departureDate.toISOString(),
+      closesAt: closingDate.toISOString(),
+      shopIds: selectedShops,
+      ...(maxOrders.trim() ? { maxOrders: Number(maxOrders) } : {}),
+    }
+
+    try {
+      setSubmitting(true)
+      await createTrip(payload)
+      setSuccess('Ton trajet est publié !')
+      setDeparture('')
+      setClosing('')
+      setClosingPreviousDay(false)
+      setClosingManuallySet(false)
+      setMaxOrders('10')
+      setSelectedShops([])
+      if (onCreated) onCreated()
+    } catch (err) {
+      setError(err.message || 'La publication a échoué.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <main className="grid min-h-[60vh] place-items-center bg-[#F6F5F0] px-5 text-sm text-[#77766F]">
+        Préparation de ton espace livreur...
+      </main>
+    )
+  }
+
+  if (error && !profile) {
+    return (
+      <main className="mx-auto max-w-xl px-4 py-12">
+        <p className="rounded-2xl bg-red-50 p-5 text-sm text-red-700">{error}</p>
+      </main>
+    )
+  }
+
+  if (!profile || profile.status !== 'APPROVED') {
+    return (
+      <main className="min-h-screen bg-[#F6F5F0] px-4 py-12 text-[#24231F]">
+        <div className="mx-auto max-w-xl rounded-3xl bg-white p-7">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A35E3D]">SamaCommande · Livreur</p>
+          <h1 className="mt-4 text-2xl font-extrabold">Ton espace livreur</h1>
+          <p className="mt-3 text-sm leading-6 text-[#77766F]">
+            Ton profil doit être approuvé par l'administration avant de pouvoir publier un trajet.
+          </p>
+          <p className="mt-5 inline-flex rounded-full bg-[#F3F0E9] px-4 py-2 text-sm font-semibold">
+            Statut : {profile?.status || 'Non disponible'}
+          </p>
+        </div>
+      </main>
+    )
+  }
+
+  return (
+    <main className="min-h-screen bg-[#F6F5F0] px-3 pb-32 pt-5 text-[#24231F] sm:px-6 sm:pt-8">
+      <div className="mx-auto max-w-2xl">
+
+        {/* HEADER */}
+        <header className="mb-6 flex items-center justify-between px-1">
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-[0.24em] text-[#A35E3D]">
+              SAMACOMMANDE / COURIER
+            </p>
+            <p className="mt-1 text-xs capitalize text-[#858178]">{todayLabel}</p>
+          </div>
+          <div className="flex items-center gap-2 rounded-full border border-[#E5E1D8] bg-white px-3 py-2">
+            <span className="h-2 w-2 rounded-full bg-[#72815C]" />
+            <span className="text-[11px] font-bold text-[#525849]">Profil actif</span>
+          </div>
+        </header>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+
+          {/* DEPART HERO */}
+          <section className="relative overflow-hidden rounded-[30px] bg-[#22231F] p-6 text-white shadow-[0_16px_40px_rgba(30,30,25,0.12)] sm:p-8">
+            <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full border border-white/[0.07]" />
+            <div className="pointer-events-none absolute -right-2 -top-7 h-36 w-36 rounded-full border border-white/[0.07]" />
+
+            <div className="relative flex items-start justify-between">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#C5B9A9]">
+                  Ton prochain trajet
+                </p>
+                <h1 className="mt-3 max-w-[270px] text-[30px] font-extrabold leading-[1.08] tracking-tight sm:text-4xl">
+                  Tu pars à quelle heure ?
+                </h1>
+              </div>
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#383931] text-xl">
+                ↗
+              </div>
+            </div>
+
+            <div className="relative mt-7 border-t border-white/10 pt-5">
+              <label htmlFor="departure-time" className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#BDB8AD]">
+                Heure de départ · aujourd'hui
+              </label>
+              <div className="mt-2 flex items-center gap-3">
+                <input
+                  id="departure-time"
+                  type="time"
+                  value={departure}
+                  onChange={(event) => handleDepartureChange(event.target.value)}
+                  required
+                  className="w-full min-w-0 bg-transparent text-[54px] font-black leading-none tracking-[-0.06em] text-white outline-none [color-scheme:dark] sm:text-[66px]"
+                />
+                <span className="shrink-0 rounded-full bg-[#C96F45] px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-white">
+                  Départ
+                </span>
+              </div>
+              <p className="mt-3 text-xs text-[#A7A59A]">
+                Choisis ton heure. La date est automatiquement fixée à aujourd'hui.
+              </p>
+            </div>
+          </section>
+
+          {/* TIMELINE / CLOSING */}
+          <section className="rounded-[26px] border border-[#E8E4DC] bg-white p-5 sm:p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#A35E3D]">
+                  Planning
+                </p>
+                <h2 className="mt-1 text-xl font-extrabold tracking-tight">On organise la collecte.</h2>
+              </div>
+              <span className="rounded-xl bg-[#F5F1EA] px-3 py-2 text-lg">◷</span>
+            </div>
+
+            <div className="mt-6 grid grid-cols-[24px_1fr] gap-x-3">
+              <div className="flex flex-col items-center">
+                <span className="h-3 w-3 rounded-full border-[3px] border-[#C96F45] bg-white" />
+                <span className="my-1 min-h-[54px] w-px flex-1 border-l border-dashed border-[#D5D0C6]" />
+                <span className="h-3 w-3 rounded-full bg-[#252620]" />
+              </div>
+
+              <div className="space-y-5 pb-1">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#929087]">Fin des commandes</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <input
+                      type="time"
+                      value={closing}
+                      onChange={(event) => {
+                        setClosing(event.target.value)
+                        setClosingPreviousDay(false)
+                        setClosingManuallySet(true)
+                      }}
+                      required
+                      className="w-[130px] rounded-xl bg-[#F6F5F0] px-3 py-2.5 text-2xl font-extrabold tracking-tight text-[#252620] outline-none focus:ring-2 focus:ring-[#C96F45]/30"
+                    />
+                    <span className="rounded-full bg-[#F2EEE6] px-3 py-1.5 text-[10px] font-bold text-[#756D5E]">
+                      {closingManuallySet ? 'Personnalisée' : 'Suggestion'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={resetClosingSuggestion}
+                    disabled={!departure}
+                    className="mt-2 text-[11px] font-bold text-[#A35E3D] underline decoration-[#D9B29B] underline-offset-4 disabled:opacity-40"
+                  >
+                    Réinitialiser · 30 min avant le départ
+                  </button>
+                </div>
+
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#929087]">Départ du livreur</p>
+                  <p className="mt-1 text-lg font-extrabold">
+                    {departure || '--:--'}
+                    <span className="ml-2 text-xs font-medium text-[#8A887F]">Aujourd'hui</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* CAPACITY */}
+          <section className="rounded-[26px] border border-[#E8E4DC] bg-white p-5 sm:p-6">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#A35E3D]">Capacité</p>
+                <h2 className="mt-1 text-xl font-extrabold tracking-tight">Combien tu peux gérer ?</h2>
+                <p className="mt-1 text-xs text-[#858178]">Fixe ta limite de commandes.</p>
+              </div>
+              <span className="text-2xl font-black text-[#D9D5CB]">02</span>
+            </div>
+
+            <div className="mt-5 grid grid-cols-4 gap-2">
+              {['5', '10', '15', '20'].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setMaxOrders(value)}
+                  className={`rounded-2xl py-3.5 text-sm font-extrabold transition ${
+                    maxOrders === value
+                      ? 'bg-[#252620] text-white shadow-md'
+                      : 'bg-[#F5F4EF] text-[#68665D] hover:bg-[#EAE7DF]'
+                  }`}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-3 flex items-center gap-2">
+              <input
+                type="number"
+                min="1"
+                step="1"
+                value={maxOrders}
+                onChange={(event) => setMaxOrders(event.target.value)}
+                placeholder="Autre capacité"
+                className="min-w-0 flex-1 rounded-xl border border-[#E9E5DC] bg-white px-4 py-3 text-sm outline-none focus:border-[#C96F45]"
+              />
+              <button
+                type="button"
+                onClick={() => setMaxOrders('')}
+                className={`rounded-xl px-4 py-3 text-[11px] font-bold ${
+                  maxOrders === '' ? 'bg-[#E8EBDD] text-[#58634A]' : 'bg-[#F5F4EF] text-[#77746B]'
+                }`}
+              >
+                Illimitée
+              </button>
+            </div>
+          </section>
+
+          {/* SHOPS */}
+          <section className="rounded-[26px] border border-[#E8E4DC] bg-white p-5 sm:p-6">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#A35E3D]">Itinéraire</p>
+                <h2 className="mt-1 text-xl font-extrabold tracking-tight">Tes points de collecte.</h2>
+                <p className="mt-1 text-xs text-[#858178]">Sélectionne les boutiques desservies.</p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="text-2xl font-black leading-none">{selectedShops.length}</p>
+                <p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-[#8A887F]">Choisie(s)</p>
+              </div>
+            </div>
+
+            {shops.length === 0 ? (
+              <div className="mt-5 rounded-2xl bg-[#F5F4EF] p-5 text-center">
+                <p className="text-sm font-semibold text-[#77746B]">Aucune boutique disponible.</p>
+                <p className="mt-1 text-xs text-[#969187]">Les boutiques actives apparaîtront ici.</p>
+              </div>
+            ) : (
+              <div className="mt-5 space-y-2">
+                {shops.map((shop, index) => {
+                  const selected = selectedShops.includes(shop.id)
+                  return (
+                    <button
+                      key={shop.id}
+                      type="button"
+                      onClick={() => toggleShop(shop.id)}
+                      aria-pressed={selected}
+                      className={`group flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${
+                        selected
+                          ? 'border-[#C96F45] bg-[#FBF5EF]'
+                          : 'border-transparent bg-[#F6F5F0] hover:border-[#E3D4C7] hover:bg-[#FAF8F3]'
+                      }`}
+                    >
+                      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-sm font-black ${
+                        selected ? 'bg-[#C96F45] text-white' : 'bg-white text-[#77746B]'
+                      }`}>
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-extrabold text-[#292923]">{shop.name}</span>
+                        <span className="mt-1 block text-[10px] font-medium text-[#8C897F]">
+                          {shop.partner ? 'Boutique partenaire' : 'Point de collecte'}
+                        </span>
+                      </span>
+
+                      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-black transition ${
+                        selected ? 'bg-[#252620] text-white' : 'border border-[#DCD8CF] text-transparent'
+                      }`}>
+                        ✓
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* SUMMARY */}
+          <section className="rounded-[26px] bg-[#EAE9E1] p-5 sm:p-6">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#8A765F]">Récapitulatif</p>
+            <div className="mt-4 grid grid-cols-3 gap-3">
+              <div>
+                <p className="text-[10px] text-[#89867C]">Départ</p>
+                <p className="mt-1 text-lg font-black">{departure || '--:--'}</p>
+              </div>
+              <div>
+                <p className="text-[10px] text-[#89867C]">Clôture</p>
+                <p className="mt-1 text-lg font-black">{closing || '--:--'}</p>
+              </div>
+              <div>
+                <p className="text-[10px] text-[#89867C]">Boutiques</p>
+                <p className="mt-1 text-lg font-black">{selectedShops.length}</p>
+              </div>
+            </div>
+          </section>
+
+          {error && (
+            <div role="alert" className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm font-medium text-red-700">
+              {error}
+            </div>
+          )}
+
+          {success && (
+            <div role="status" className="rounded-2xl border border-[#DCE4D4] bg-[#EDF1E8] p-4 text-sm font-bold text-[#526345]">
+              {success}
+            </div>
+          )}
+
+          {/* PUBLISH */}
+          <div className="sticky bottom-3 z-10 rounded-[24px] border border-[#E8E4DC] bg-[#F6F5F0]/95 p-2 shadow-[0_8px_30px_rgba(30,30,25,0.10)] backdrop-blur-md">
+            <button
+              type="submit"
+              disabled={submitting || shops.length === 0}
+              className="flex w-full items-center justify-between rounded-[18px] bg-[#C96F45] px-5 py-4 text-sm font-extrabold text-white transition hover:bg-[#AE5C38] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span>{submitting ? 'Publication en cours...' : 'Publier mon trajet'}</span>
+              <span className="text-xl">→</span>
+            </button>
+            <p className="pt-2 text-center text-[9px] font-medium text-[#89857D]">
+              Tu gardes le contrôle de tes horaires et de ta capacité.
+            </p>
+          </div>
+        </form>
+      </div>
+    </main>
+  )
+}

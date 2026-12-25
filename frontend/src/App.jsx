@@ -24,7 +24,7 @@ export default function App() {
   }
 
   if (checking) {
-    return <div className="grid min-h-dvh place-items-center text-6xl">🍔</div>
+    return <div className="grid min-h-dvh place-items-center"><div className="size-10 animate-spin rounded-full border-4 border-brand/20 border-t-brand" /></div>
   }
 
   if (user) return <Home user={user} onLogout={leave} />

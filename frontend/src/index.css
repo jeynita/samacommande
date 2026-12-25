@@ -2,7 +2,7 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-brand: #ff5a1f;
+  --color-brand: #f05a36;
   --color-brand-dark: #e64a12;
   --color-sun: #ffc83d;
   --color-ink: #17151f;
@@ -12,3 +12,15 @@
 body {
   @apply bg-cream font-sans text-ink antialiased;
 }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+.no-scrollbar { scrollbar-width: none; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(32px) scale(.97); } }

@@ -1,170 +1,246 @@
-import { useEffect, useRef, useState } from 'react'
-import { getTrips } from '../api'
-import { useReveal } from '../hooks/useReveal'
-import Header from '../components/Header'
-import TripCard from '../components/TripCard'
-import TripDetails from './TripDetails'
-import MyOrders from './MyOrders'
-import CourierTrips from './CourierTrips'
+﻿import { useEffect, useMemo, useState } from 'react'
+import { createOrder, getProducts } from '../api'
+import { formatPrice } from '../lib/format'
 
-export default function Home({ user, onLogout }) {
-  const [trips, setTrips] = useState([])
+export default function TripDetails({ shop, trips, user, onBack, onOrderCreated }) {
+  const [products, setProducts] = useState([])
+  const [quantities, setQuantities] = useState({})
   const [selectedTrip, setSelectedTrip] = useState(null)
-  const [activeTab, setActiveTab] = useState('trips')
-  const [refreshOrders, setRefreshOrders] = useState(0)
-  const [refreshTrips, setRefreshTrips] = useState(0)
+  const [paymentProvider, setPaymentProvider] = useState('WAVE')
   const [loading, setLoading] = useState(true)
+  const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
-  const ref = useRef(null)
-
-  useReveal(ref)
+  const [success, setSuccess] = useState('')
+  const [paymentDetails, setPaymentDetails] = useState(null)
 
   useEffect(() => {
     let active = true
 
-    async function loadTrips() {
-      try {
-        setLoading(true)
-        setError('')
-        const data = await getTrips()
-        if (active) setTrips(data)
-      } catch (err) {
-        if (active) setError(err.message || 'Impossible de charger les trajets.')
-      } finally {
+    setLoading(true)
+    setError('')
+    setQuantities({})
+    setSelectedTrip(null)
+
+    getProducts(shop.id)
+      .then((data) => {
+        if (active) setProducts(data)
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'Impossible de charger les produits.')
+      })
+      .finally(() => {
         if (active) setLoading(false)
-      }
+      })
+
+    return () => { active = false }
+  }, [shop.id])
+
+  const items = useMemo(
+    () => products.filter((product) => (quantities[product.id] || 0) > 0),
+    [products, quantities]
+  )
+
+  const subtotal = items.reduce(
+    (sum, product) => sum + product.price * quantities[product.id],
+    0
+  )
+
+  const availableTrips = trips.filter(
+    (trip) => trip.shops?.includes(shop.name)
+  )
+
+  async function submitOrder() {
+    if (!selectedTrip || items.length === 0) return
+
+    const match = String(user?.room || '').match(/^(\d+)([A-Z])$/i)
+
+    if (!match) {
+      setError('Vérifie ton pavillon et ton numéro de chambre dans ton profil.')
+      return
     }
 
-    loadTrips()
-    return () => { active = false }
-  }, [])
+    try {
+      setSending(true)
+      setError('')
+      setPaymentDetails(null)
 
-  function returnToHome() {
-    setSelectedTrip(null)
-    setRefreshOrders((value) => value + 1)
+      const order = await createOrder({
+        tripId: selectedTrip.id,
+        shopId: shop.id,
+        deliveryPavilion: match[2].toUpperCase(),
+        deliveryRoom: Number(match[1]),
+        paymentProvider,
+        items: items.map((product) => ({
+          productId: product.id,
+          quantity: quantities[product.id],
+        })),
+      })
+
+      setPaymentDetails(order)
+      setSuccess('Ta commande a bien été créée !')
+      setQuantities({})
+      setSelectedTrip(null)
+      onOrderCreated?.()
+    } catch (err) {
+      setError(err.message || 'Impossible de créer la commande.')
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
-    <div ref={ref} className="min-h-dvh bg-[#F8F6F1] pb-24 text-[#252421]">
-      <Header user={user} onLogout={onLogout} />
+    <main className="mx-auto min-h-[75vh] max-w-3xl px-4 pb-12 pt-7 sm:px-8">
+      <button onClick={onBack} className="mb-6 text-sm font-semibold text-[#A96843]">
+        ← Retour aux boutiques
+      </button>
 
-      {selectedTrip ? (
-        <TripDetails
-          trip={selectedTrip}
-          user={user}
-          onBack={returnToHome}
-        />
+      <section className="mb-7 rounded-3xl bg-[#292721] p-6 text-white">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#E9AE88]">
+          Boutique sélectionnée
+        </p>
+        <h1 className="mt-2 text-3xl font-bold">{shop.name}</h1>
+        <p className="mt-2 text-sm text-white/65">
+          Découvre les produits et compose ta commande.
+        </p>
+      </section>
+
+      <div className="mb-5">
+        <h2 className="text-xl font-bold">Les produits</h2>
+        <p className="mt-1 text-sm text-[#89857D]">Choisis les quantités souhaitées.</p>
+      </div>
+
+      {loading ? (
+        <p className="py-8 text-sm text-[#89857D]">Chargement des produits...</p>
+      ) : products.length === 0 ? (
+        <div className="rounded-2xl border border-[#ECE8E0] bg-white p-6 text-sm text-[#89857D]">
+          Aucun produit disponible dans cette boutique pour le moment.
+        </div>
       ) : (
-        <>
-          {activeTab === 'trips' ? (
-            <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 lg:px-10 lg:py-12">
-              <section className="mb-10">
-                <p className="text-sm text-[#89857D]">
-                  Bonjour {user.firstName},
-                </p>
-                <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                  Où veux-tu faire tes courses ?
-                </h1>
-                <p className="mt-2 text-sm text-[#77746E]">
-                  Choisis un trajet et confie tes courses à un étudiant.
-                </p>
-              </section>
-
-              <section>
-                <div className="mb-5 flex items-center justify-between">
-                  <h2 className="text-lg font-bold">Trajets disponibles</h2>
-                  {!loading && !error && (
-                    <span className="text-xs font-medium text-[#89857D]">
-                      {trips.length} trajet{trips.length > 1 ? 's' : ''}
-                    </span>
-                  )}
-                </div>
-
-                {loading ? (
-                  <div className="py-16 text-center text-sm text-[#89857D]">
-                    Chargement des trajets...
-                  </div>
-                ) : error ? (
-                  <div className="rounded-2xl border border-[#EAE7E0] bg-white px-5 py-10 text-center">
-                    <p className="font-semibold">Les trajets ne sont pas accessibles.</p>
-                    <p className="mt-2 text-sm text-[#89857D]">{error}</p>
-                    <button
-                      type="button"
-                      onClick={() => window.location.reload()}
-                      className="mt-5 rounded-xl bg-[#252421] px-5 py-3 text-sm font-semibold text-white"
-                    >
-                      Réessayer
-                    </button>
-                  </div>
-                ) : trips.length > 0 ? (
-                  <div className="grid gap-4">
-                    {trips.map((trip) => (
-                      <TripCard
-                        key={trip.id}
-                        trip={trip}
-                        onOrder={setSelectedTrip}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="rounded-2xl border border-[#EAE7E0] bg-white px-5 py-12 text-center">
-                    <h3 className="font-semibold">Aucun trajet pour le moment</h3>
-                    <p className="mt-2 text-sm text-[#89857D]">
-                      Reviens un peu plus tard.
-                    </p>
-                  </div>
-                )}
-              </section>
-            </main>
-          ) : (
-            <MyOrders refreshKey={refreshOrders} />
-          )}
-
-          <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#EAE7E0] bg-white/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
-            <div className="mx-auto flex max-w-lg items-center justify-around">
-              <button
-                type="button"
-                onClick={() => setActiveTab('trips')}
-                className={`flex min-w-28 flex-col items-center gap-1 text-xs font-semibold ${
-                  activeTab === 'trips' ? 'text-[#D97945]' : 'text-[#89857D]'
-                }`}
-              >
-                <span className="text-lg">⌂</span>
-                Trajets
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedTrip(null)
-                  setActiveTab('orders')
-                }}
-                className={`flex min-w-28 flex-col items-center gap-1 text-xs font-semibold ${
-                  activeTab === 'orders' ? 'text-[#D97945]' : 'text-[#89857D]'
-                }`}
-              >
-                <span className="text-lg">▤</span>
-                Mes commandes
-              </button>
-              {user.courier && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedTrip(null)
-                    setActiveTab('courier')
-                  }}
-                  className={`flex min-w-28 flex-col items-center gap-1 text-xs font-semibold ${
-                    activeTab === 'courier' ? 'text-[#D97945]' : 'text-[#89857D]'
-                  }`}
-                >
-                  <span className="text-lg">+</span>
-                  Espace livreur
+        <div className="grid gap-3">
+          {products.map((product) => (
+            <article key={product.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[#ECE8E0] bg-white p-4">
+              <div className="min-w-0">
+                <p className="font-semibold">{product.name}</p>
+                <p className="mt-1 text-sm text-[#89857D]">{formatPrice(product.price)}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-3">
+                <button type="button" onClick={() => setQuantities((old) => ({
+                  ...old, [product.id]: Math.max(0, (old[product.id] || 0) - 1),
+                }))} className="grid size-9 place-items-center rounded-full bg-[#F3F0EB] font-bold">
+                  −
                 </button>
-              )}
-            </div>
-          </nav>
-        </>
+                <span className="w-4 text-center font-bold">{quantities[product.id] || 0}</span>
+                <button type="button" onClick={() => setQuantities((old) => ({
+                  ...old, [product.id]: (old[product.id] || 0) + 1,
+                }))} className="grid size-9 place-items-center rounded-full bg-[#FCEBDD] font-bold text-[#A85E35]">
+                  +
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
       )}
-    </div>
+
+      {items.length > 0 && (
+        <section className="mt-7 rounded-3xl border border-[#ECE8E0] bg-white p-5">
+          <h2 className="font-bold">Récapitulatif</h2>
+          {items.map((product) => (
+            <div key={product.id} className="mt-3 flex justify-between gap-3 text-sm">
+              <span className="text-[#77746E]">{product.name} × {quantities[product.id]}</span>
+              <span className="font-semibold">{formatPrice(product.price * quantities[product.id])}</span>
+            </div>
+          ))}
+          <div className="mt-4 flex justify-between border-t border-[#F0EEE9] pt-4 font-bold">
+            <span>Sous-total</span>
+            <span className="text-[#C16D3D]">{formatPrice(subtotal)}</span>
+          </div>
+        </section>
+      )}
+
+      {items.length > 0 && (
+        <section className="mt-7">
+          <h2 className="text-xl font-bold">Choisis ton trajet</h2>
+          <p className="mt-1 text-sm text-[#89857D]">Ces livreurs proposent de passer dans cette boutique.</p>
+
+          {availableTrips.length === 0 ? (
+            <div className="mt-4 rounded-2xl border border-[#ECE8E0] bg-white p-5 text-sm text-[#89857D]">
+              Aucun trajet disponible pour cette boutique actuellement.
+            </div>
+          ) : (
+            <div className="mt-4 grid gap-3">
+              {availableTrips.map((trip) => (
+                <button key={trip.id} type="button" onClick={() => setSelectedTrip(trip)}
+                  className={`rounded-2xl border p-4 text-left transition ${
+                    selectedTrip?.id === trip.id ? 'border-brand bg-[#FCEBDD]' : 'border-[#ECE8E0] bg-white'
+                  }`}>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-bold">{trip.courierFirstName}</span>
+                    <span className="text-sm font-semibold text-[#A85E35]">{formatPrice(trip.deliveryFee)}</span>
+                  </div>
+                  <p className="mt-1 text-xs text-[#89857D]">Pavillon {trip.pavilion} · Chambre {trip.roomNumber}</p>
+                  {selectedTrip?.id === trip.id && (
+                    <p className="mt-2 text-xs font-bold text-[#A85E35]">✓ Trajet sélectionné</p>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {selectedTrip && items.length > 0 && (
+        <section className="mt-5 rounded-3xl border border-[#ECE8E0] bg-white p-5">
+          <h2 className="mb-4 font-bold">Mode de paiement</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { value: 'WAVE', label: 'Wave' },
+              { value: 'ORANGE_MONEY', label: 'Orange Money' },
+            ].map((method) => (
+              <button key={method.value} type="button"
+                onClick={() => setPaymentProvider(method.value)}
+                className={`rounded-xl border p-4 font-bold transition ${
+                  paymentProvider === method.value
+                    ? 'border-brand bg-[#FCEBDD] text-[#A85E35]'
+                    : 'border-[#ECE8E0] bg-white'
+                }`}>
+                {method.label}
+                {paymentProvider === method.value && <span className="ml-2">✓</span>}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-6 flex justify-between text-sm text-[#77746E]">
+            <span>Sous-total</span><span>{formatPrice(subtotal)}</span>
+          </div>
+          <div className="mt-2 flex justify-between text-sm text-[#77746E]">
+            <span>Livraison</span><span>{formatPrice(selectedTrip.deliveryFee)}</span>
+          </div>
+          <div className="mt-4 flex justify-between border-t border-[#F0EEE9] pt-4 font-bold">
+            <span>Total estimé</span>
+            <span className="text-[#C16D3D]">{formatPrice(subtotal + selectedTrip.deliveryFee)}</span>
+          </div>
+
+          <button type="button" disabled={sending || loading} onClick={submitOrder}
+            className="mt-5 w-full rounded-xl bg-brand px-5 py-4 font-bold text-white transition hover:bg-brand-dark disabled:bg-[#D8D5CF]">
+            {sending ? 'Envoi...' : 'Confirmer ma commande'}
+          </button>
+        </section>
+      )}
+
+      {error && <p className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
+
+      {success && (
+        <section className="mt-4 rounded-2xl bg-green-50 p-4 text-sm text-green-800">
+          <p className="font-bold">{success}</p>
+          {paymentDetails && (
+            <div className="mt-3 space-y-2">
+              <p>Moyen de paiement : <strong>{paymentDetails.paymentProvider === 'WAVE' ? 'Wave' : 'Orange Money'}</strong></p>
+              <p>Numéro de paiement : <strong>{paymentDetails.paymentNumber || 'Non renseigné'}</strong></p>
+              <p className="text-xs">Effectue le transfert au numéro indiqué. Le livreur confirmera ensuite la réception.</p>
+            </div>
+          )}
+        </section>
+      )}
+    </main>
   )
 }

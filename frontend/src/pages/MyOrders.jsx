@@ -1,170 +1,110 @@
-import { useEffect, useRef, useState } from 'react'
-import { getTrips } from '../api'
-import { useReveal } from '../hooks/useReveal'
-import Header from '../components/Header'
-import TripCard from '../components/TripCard'
-import TripDetails from './TripDetails'
-import MyOrders from './MyOrders'
-import CourierTrips from './CourierTrips'
+﻿import { useEffect, useState } from 'react'
+import { getMyOrders } from '../api'
+import Icon from '../components/Icon'
+import { formatPrice } from '../lib/format'
 
-export default function Home({ user, onLogout }) {
-  const [trips, setTrips] = useState([])
-  const [selectedTrip, setSelectedTrip] = useState(null)
-  const [activeTab, setActiveTab] = useState('trips')
-  const [refreshOrders, setRefreshOrders] = useState(0)
-  const [refreshTrips, setRefreshTrips] = useState(0)
+const statusLabels = {
+  PENDING_PAYMENT: 'En attente de paiement',
+  PAID: 'Payée',
+  DELIVERING: 'En livraison',
+  DELIVERED: 'Livrée',
+  CANCELLED: 'Annulée',
+}
+
+export default function MyOrders({ refreshKey }) {
+  const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const ref = useRef(null)
-
-  useReveal(ref)
 
   useEffect(() => {
     let active = true
 
-    async function loadTrips() {
+    async function loadOrders() {
       try {
         setLoading(true)
         setError('')
-        const data = await getTrips()
-        if (active) setTrips(data)
+        const data = await getMyOrders()
+        if (active) setOrders(data)
       } catch (err) {
-        if (active) setError(err.message || 'Impossible de charger les trajets.')
+        if (active) setError(err.message || 'Impossible de charger les commandes.')
       } finally {
         if (active) setLoading(false)
       }
     }
 
-    loadTrips()
+    loadOrders()
     return () => { active = false }
-  }, [])
-
-  function returnToHome() {
-    setSelectedTrip(null)
-    setRefreshOrders((value) => value + 1)
-  }
+  }, [refreshKey])
 
   return (
-    <div ref={ref} className="min-h-dvh bg-[#F8F6F1] pb-24 text-[#252421]">
-      <Header user={user} onLogout={onLogout} />
+    <main className="mx-auto min-h-[70vh] max-w-3xl px-4 pb-10 pt-8 sm:px-8">
+      <div className="mb-7">
+        <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#C17B50]">
+          Ton espace
+        </p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight">Mes commandes</h1>
+        <p className="mt-1 text-sm text-[#89857D]">
+          Retrouve ici toutes tes commandes.
+        </p>
+      </div>
 
-      {selectedTrip ? (
-        <TripDetails
-          trip={selectedTrip}
-          user={user}
-          onBack={returnToHome}
-        />
+      {loading ? (
+        <div className="animate-pulse rounded-3xl bg-white p-8 text-sm text-[#89857D]">
+          Chargement de tes commandes...
+        </div>
+      ) : error ? (
+        <div className="rounded-3xl border border-[#F0D9CF] bg-white p-6 text-center">
+          <p className="font-semibold">Impossible de charger tes commandes.</p>
+          <p className="mt-2 text-sm text-[#89857D]">{error}</p>
+        </div>
+      ) : orders.length === 0 ? (
+        <div className="rounded-3xl border border-[#ECE8E0] bg-white px-6 py-12 text-center">
+          <Icon name="bag" className="mx-auto size-10 text-brand" />
+          <h2 className="mt-4 font-bold">Pas encore de commande</h2>
+          <p className="mt-2 text-sm text-[#89857D]">
+            Tes prochaines commandes apparaîtront ici.
+          </p>
+        </div>
       ) : (
-        <>
-          {activeTab === 'trips' ? (
-            <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 lg:px-10 lg:py-12">
-              <section className="mb-10">
-                <p className="text-sm text-[#89857D]">
-                  Bonjour {user.firstName},
-                </p>
-                <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                  Où veux-tu faire tes courses ?
-                </h1>
-                <p className="mt-2 text-sm text-[#77746E]">
-                  Choisis un trajet et confie tes courses à un étudiant.
-                </p>
-              </section>
-
-              <section>
-                <div className="mb-5 flex items-center justify-between">
-                  <h2 className="text-lg font-bold">Trajets disponibles</h2>
-                  {!loading && !error && (
-                    <span className="text-xs font-medium text-[#89857D]">
-                      {trips.length} trajet{trips.length > 1 ? 's' : ''}
-                    </span>
-                  )}
+        <div className="grid gap-4">
+          {orders.map((order) => (
+            <article key={order.id} className="rounded-3xl border border-[#ECE8E0] bg-white p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs text-[#89857D]">Commande #{order.id}</p>
+                  <h2 className="mt-1 font-bold">{order.shopName}</h2>
                 </div>
+                <span className="rounded-full bg-[#F8EFE7] px-3 py-1.5 text-xs font-semibold text-[#A9663F]">
+                  {statusLabels[order.status] || order.status}
+                </span>
+              </div>
 
-                {loading ? (
-                  <div className="py-16 text-center text-sm text-[#89857D]">
-                    Chargement des trajets...
+              <div className="my-4 space-y-2 border-y border-[#F0EEE9] py-4">
+                {order.items?.map((item) => (
+                  <div key={item.productId} className="flex justify-between gap-3 text-sm">
+                    <span className="text-[#625F58]">
+                      {item.quantity} × {item.productName}
+                    </span>
+                    <span className="font-medium">{formatPrice(item.subtotal)}</span>
                   </div>
-                ) : error ? (
-                  <div className="rounded-2xl border border-[#EAE7E0] bg-white px-5 py-10 text-center">
-                    <p className="font-semibold">Les trajets ne sont pas accessibles.</p>
-                    <p className="mt-2 text-sm text-[#89857D]">{error}</p>
-                    <button
-                      type="button"
-                      onClick={() => window.location.reload()}
-                      className="mt-5 rounded-xl bg-[#252421] px-5 py-3 text-sm font-semibold text-white"
-                    >
-                      Réessayer
-                    </button>
-                  </div>
-                ) : trips.length > 0 ? (
-                  <div className="grid gap-4">
-                    {trips.map((trip) => (
-                      <TripCard
-                        key={trip.id}
-                        trip={trip}
-                        onOrder={setSelectedTrip}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="rounded-2xl border border-[#EAE7E0] bg-white px-5 py-12 text-center">
-                    <h3 className="font-semibold">Aucun trajet pour le moment</h3>
-                    <p className="mt-2 text-sm text-[#89857D]">
-                      Reviens un peu plus tard.
-                    </p>
-                  </div>
-                )}
-              </section>
-            </main>
-          ) : (
-            <MyOrders refreshKey={refreshOrders} />
-          )}
+                ))}
+              </div>
 
-          <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#EAE7E0] bg-white/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
-            <div className="mx-auto flex max-w-lg items-center justify-around">
-              <button
-                type="button"
-                onClick={() => setActiveTab('trips')}
-                className={`flex min-w-28 flex-col items-center gap-1 text-xs font-semibold ${
-                  activeTab === 'trips' ? 'text-[#D97945]' : 'text-[#89857D]'
-                }`}
-              >
-                <span className="text-lg">⌂</span>
-                Trajets
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedTrip(null)
-                  setActiveTab('orders')
-                }}
-                className={`flex min-w-28 flex-col items-center gap-1 text-xs font-semibold ${
-                  activeTab === 'orders' ? 'text-[#D97945]' : 'text-[#89857D]'
-                }`}
-              >
-                <span className="text-lg">▤</span>
-                Mes commandes
-              </button>
-              {user.courier && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedTrip(null)
-                    setActiveTab('courier')
-                  }}
-                  className={`flex min-w-28 flex-col items-center gap-1 text-xs font-semibold ${
-                    activeTab === 'courier' ? 'text-[#D97945]' : 'text-[#89857D]'
-                  }`}
-                >
-                  <span className="text-lg">+</span>
-                  Espace livreur
-                </button>
-              )}
-            </div>
-          </nav>
-        </>
+              <div className="flex justify-between text-sm text-[#89857D]">
+                <span>Livraison</span>
+                <span>{formatPrice(order.deliveryFee)}</span>
+              </div>
+              <div className="mt-3 flex justify-between font-bold">
+                <span>Total</span>
+                <span className="text-[#C16D3D]">{formatPrice(order.total)}</span>
+              </div>
+              <p className="mt-3 text-xs text-[#89857D]">
+                Livreur : {order.courierFirstName || 'À confirmer'} · Chambre {order.deliveryRoom}{order.deliveryPavilion}
+              </p>
+            </article>
+          ))}
+        </div>
       )}
-    </div>
+    </main>
   )
 }

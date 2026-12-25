@@ -1,0 +1,396 @@
+import { useEffect, useState } from 'react'
+import { createTrip, getMyCourierProfile, getShops } from '../api'
+
+function todayDate() {
+  const date = new Date()
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate())
+}
+
+function timeToDate(time, previousDay = false) {
+  const date = todayDate()
+  const [hours, minutes] = time.split(':').map(Number)
+  date.setHours(hours, minutes, 0, 0)
+  if (previousDay) date.setDate(date.getDate() - 1)
+  return date
+}
+
+function formatTime(date) {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+}
+
+export default function CourierTrips({ onCreated }) {
+  const [profile, setProfile] = useState(null)
+  const [shops, setShops] = useState([])
+  const [departure, setDeparture] = useState('')
+  const [closing, setClosing] = useState('')
+  const [closingPreviousDay, setClosingPreviousDay] = useState(false)
+  const [closingManuallySet, setClosingManuallySet] = useState(false)
+  const [maxOrders, setMaxOrders] = useState('10')
+  const [selectedShops, setSelectedShops] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+
+  const todayLabel = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date())
+
+  useEffect(() => {
+    Promise.all([getMyCourierProfile(), getShops()])
+      .then(([courier, availableShops]) => {
+        setProfile(courier)
+        setShops(availableShops)
+      })
+      .catch((err) => setError(err.message || 'Impossible de charger ton espace livreur.'))
+      .finally(() => setLoading(false))
+  }, [])
+
+  function suggestClosing(time) {
+    if (!time) return
+    const departureDate = timeToDate(time)
+    departureDate.setMinutes(departureDate.getMinutes() - 30)
+    setClosing(formatTime(departureDate))
+    setClosingPreviousDay(departureDate.getDate() !== todayDate().getDate())
+    setClosingManuallySet(false)
+  }
+
+  function handleDepartureChange(value) {
+    setDeparture(value)
+    if (!closingManuallySet) suggestClosing(value)
+    setError('')
+  }
+
+  function resetClosingSuggestion() {
+    if (!departure) return
+    suggestClosing(departure)
+  }
+
+  function toggleShop(id) {
+    setSelectedShops((current) =>
+      current.includes(id)
+        ? current.filter((shopId) => shopId !== id)
+        : [...current, id]
+    )
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    setError('')
+    setSuccess('')
+
+    if (!departure || !closing) {
+      setError('Choisis ton heure de départ et vérifie la clôture des commandes.')
+      return
+    }
+
+    const departureDate = timeToDate(departure)
+    const closingDate = timeToDate(closing, closingPreviousDay)
+
+    if (departureDate <= new Date()) {
+      setError('L’heure de départ doit être dans le futur.')
+      return
+    }
+
+    if (closingDate >= departureDate) {
+      setError('La clôture des commandes doit précéder ton départ.')
+      return
+    }
+
+    if (closingDate <= new Date()) {
+      setError('L’heure de clôture est déjà passée. Choisis une autre heure.')
+      return
+    }
+
+    if (selectedShops.length === 0) {
+      setError('Sélectionne au moins une boutique.')
+      return
+    }
+
+    if (maxOrders.trim() && (!Number.isInteger(Number(maxOrders)) || Number(maxOrders) < 1)) {
+      setError('La capacité doit être un nombre entier supérieur à zéro.')
+      return
+    }
+
+    const payload = {
+      departsAt: departureDate.toISOString(),
+      closesAt: closingDate.toISOString(),
+      shopIds: selectedShops,
+      ...(maxOrders.trim() ? { maxOrders: Number(maxOrders) } : {}),
+    }
+
+    try {
+      setSubmitting(true)
+      await createTrip(payload)
+      setSuccess('Ton trajet est publié !')
+      setDeparture('')
+      setClosing('')
+      setClosingPreviousDay(false)
+      setClosingManuallySet(false)
+      setMaxOrders('10')
+      setSelectedShops([])
+      if (onCreated) onCreated()
+    } catch (err) {
+      setError(err.message || 'La publication a échoué.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-16 text-center text-sm text-[#77766F]">
+        Préparation de ton espace livreur...
+      </main>
+    )
+  }
+
+  if (error && !profile) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-12">
+        <p className="rounded-2xl bg-white p-5 text-sm text-red-600">{error}</p>
+      </main>
+    )
+  }
+
+  if (!profile || profile.status !== 'APPROVED') {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-12">
+        <div className="rounded-3xl border border-[#E8E4DC] bg-white p-6">
+          <h1 className="text-xl font-bold text-[#24231F]">Espace livreur</h1>
+          <p className="mt-3 text-sm leading-6 text-[#77766F]">
+            Ton profil livreur doit être approuvé par l'administration avant de pouvoir publier un trajet.
+          </p>
+          <p className="mt-4 text-sm font-semibold text-[#24231F]">
+            Statut : {profile?.status || 'Non disponible'}
+          </p>
+        </div>
+      </main>
+    )
+  }
+
+  return (
+    <main className="min-h-screen bg-[#F5F3EE] px-4 pb-12 pt-7 text-[#24231F] sm:px-8">
+      <div className="mx-auto max-w-xl">
+
+        <header className="mb-7">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#A35E3D]">
+              SAMACOMMANDE · LIVREUR
+            </p>
+            <span className="rounded-full bg-[#E8E9DF] px-3 py-1.5 text-xs font-semibold text-[#626B4F]">
+              Aujourd'hui
+            </span>
+          </div>
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+            On prépare ton trajet.
+          </h1>
+          <p className="mt-2 text-sm text-[#77766F]">
+            {todayLabel}. Tu choisis tes horaires, on s'occupe du reste.
+          </p>
+        </header>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+
+          <section className="overflow-hidden rounded-3xl bg-[#252520] p-5 text-white shadow-sm sm:p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#C6B9A9]">
+                  Ton départ
+                </p>
+                <h2 className="mt-2 text-xl font-bold">À quelle heure pars-tu ?</h2>
+              </div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#39382F] text-2xl">
+                ↗
+              </div>
+            </div>
+
+            <div className="mt-5 rounded-2xl bg-[#33332D] p-4">
+              <label htmlFor="departure-time" className="mb-2 block text-xs text-[#D0C8BC]">
+                Heure de départ · aujourd'hui
+              </label>
+              <input
+                id="departure-time"
+                type="time"
+                value={departure}
+                onChange={(event) => handleDepartureChange(event.target.value)}
+                required
+                className="w-full border-0 bg-transparent text-4xl font-bold text-white outline-none [color-scheme:dark]"
+              />
+            </div>
+          </section>
+
+          <section className="rounded-3xl border border-[#E8E4DC] bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#A35E3D]">
+                  Organisation
+                </p>
+                <h2 className="mt-1 text-lg font-bold">Clôture des commandes</h2>
+                <p className="mt-1 text-xs text-[#77766F]">
+                  Une suggestion, que tu peux modifier.
+                </p>
+              </div>
+              <span className="rounded-xl bg-[#F4EEE7] px-3 py-2 text-lg">◷</span>
+            </div>
+
+            <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[#F5F3EE] p-4">
+              <input
+                type="time"
+                value={closing}
+                onChange={(event) => {
+                  setClosing(event.target.value)
+                  setClosingPreviousDay(false)
+                  setClosingManuallySet(true)
+                }}
+                required
+                className="min-w-0 flex-1 bg-transparent text-2xl font-bold text-[#24231F] outline-none"
+              />
+              <span className="text-xs text-[#77766F]">Fin des commandes</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={resetClosingSuggestion}
+              disabled={!departure}
+              className="mt-3 text-xs font-semibold text-[#A35E3D] underline decoration-[#D9B29B] underline-offset-4 disabled:opacity-40"
+            >
+              Reprendre la suggestion · 30 min avant
+            </button>
+          </section>
+
+          <section className="rounded-3xl border border-[#E8E4DC] bg-white p-5 shadow-sm sm:p-6">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#A35E3D]">
+                Capacité
+              </p>
+              <h2 className="mt-1 text-lg font-bold">Combien de commandes ?</h2>
+              <p className="mt-1 text-xs text-[#77766F]">
+                Choisis le nombre que tu peux gérer.
+              </p>
+            </div>
+
+            <div className="mt-4 grid grid-cols-4 gap-2">
+              {['5', '10', '15', '20'].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setMaxOrders(value)}
+                  className={`rounded-2xl py-3 text-sm font-bold transition ${
+                    maxOrders === value
+                      ? 'bg-[#252520] text-white'
+                      : 'bg-[#F5F3EE] text-[#55534C] hover:bg-[#EAE6DD]'
+                  }`}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 flex items-center gap-3">
+              <input
+                type="number"
+                min="1"
+                step="1"
+                value={maxOrders}
+                onChange={(event) => setMaxOrders(event.target.value)}
+                placeholder="Autre quantité"
+                className="min-w-0 flex-1 rounded-xl border border-[#E8E4DC] bg-[#FAF9F6] px-4 py-3 text-sm outline-none focus:border-[#A35E3D]"
+              />
+              <button
+                type="button"
+                onClick={() => setMaxOrders('')}
+                className={`shrink-0 rounded-xl px-3 py-3 text-xs font-semibold ${
+                  maxOrders === '' ? 'bg-[#E8E9DF] text-[#626B4F]' : 'bg-[#F5F3EE] text-[#77766F]'
+                }`}
+              >
+                Sans limite
+              </button>
+            </div>
+          </section>
+
+          <section className="rounded-3xl border border-[#E8E4DC] bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#A35E3D]">
+                  Ton itinéraire
+                </p>
+                <h2 className="mt-1 text-lg font-bold">Où fais-tu tes courses ?</h2>
+                <p className="mt-1 text-xs text-[#77766F]">
+                  Sélectionne les boutiques que tu dessers.
+                </p>
+              </div>
+              <span className="rounded-full bg-[#F5F3EE] px-3 py-1.5 text-xs font-bold">
+                {selectedShops.length} sélectionnée(s)
+              </span>
+            </div>
+
+            {shops.length === 0 ? (
+              <p className="mt-4 rounded-2xl bg-[#F5F3EE] p-4 text-sm text-[#77766F]">
+                Aucune boutique active pour le moment.
+              </p>
+            ) : (
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {shops.map((shop) => {
+                  const selected = selectedShops.includes(shop.id)
+                  return (
+                    <button
+                      key={shop.id}
+                      type="button"
+                      onClick={() => toggleShop(shop.id)}
+                      aria-pressed={selected}
+                      className={`flex min-h-16 items-center justify-between gap-3 rounded-2xl border p-4 text-left transition ${
+                        selected
+                          ? 'border-[#A35E3D] bg-[#F7F0E9]'
+                          : 'border-[#E8E4DC] bg-[#FAF9F6] hover:border-[#C9A38C]'
+                      }`}
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-bold">{shop.name}</span>
+                        {shop.partner && (
+                          <span className="mt-1 block text-xs text-[#77766F]">
+                            Partenaire
+                          </span>
+                        )}
+                      </span>
+                      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${
+                        selected ? 'bg-[#A35E3D] text-white' : 'border border-[#D9D4CA] text-transparent'
+                      }`}>
+                        ✓
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+
+          {error && (
+            <div role="alert" className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
+              {error}
+            </div>
+          )}
+
+          {success && (
+            <div role="status" className="rounded-2xl border border-[#DCE4D4] bg-[#EDF1E8] p-4 text-sm font-semibold text-[#526345]">
+              {success}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting || shops.length === 0}
+            className="w-full rounded-2xl bg-[#A35E3D] px-5 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#8E5034] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {submitting ? 'Publication en cours...' : 'Publier mon trajet  →'}
+          </button>
+
+          <p className="pb-2 text-center text-xs text-[#89857D]">
+            Tu gardes le contrôle de tes horaires et de tes commandes.
+          </p>
+        </form>
+      </div>
+    </main>
+  )
+}

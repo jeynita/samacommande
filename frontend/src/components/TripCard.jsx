@@ -43,7 +43,7 @@ export default function TripCard({ trip, onOrder }) {
           type="button"
           disabled={closed}
           onClick={() => onOrder(trip)}
-          className="rounded-xl bg-[#D97945] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C96836] disabled:cursor-not-allowed disabled:bg-[#D8D5CF]"
+          className="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-[#D8D5CF]"
         >
           Voir le trajet
         </button>

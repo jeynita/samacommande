@@ -1,4 +1,4 @@
-﻿const TABS = [
+const TABS = [
   { id: 'login', label: 'Connexion' },
   { id: 'register', label: 'Inscription' },
 ]
@@ -7,10 +7,10 @@ export default function AuthLayout({ mode, onChange, children }) {
   return (
     <main className="min-h-dvh bg-[#F8F6F1] text-[#252421] lg:grid lg:grid-cols-2">
 
-      <section className="flex min-h-[210px] flex-col justify-between bg-[#F05A36] px-6 py-6 text-white sm:px-10 lg:min-h-dvh lg:px-16 lg:py-12">
+      <section className="flex min-h-[210px] flex-col justify-between bg-brand px-6 py-6 text-white sm:px-10 lg:min-h-dvh lg:px-16 lg:py-12">
 
         <div className="flex items-center gap-3">
-          <div className="grid size-10 place-items-center rounded-xl bg-white text-lg font-black text-[#F05A36]">
+          <div className="grid size-10 place-items-center rounded-xl bg-white text-lg font-black text-brand">
             S.
           </div>
           <span className="text-lg font-bold tracking-tight">
