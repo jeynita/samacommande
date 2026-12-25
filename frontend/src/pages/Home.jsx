@@ -5,6 +5,7 @@ import { getShops, getTrips } from '../api'
 import Icon from '../components/Icon'
 import Header from '../components/Header'
 import TripCard from '../components/TripCard'
+import ShopCard from '../components/ShopCard'
 import CourierShortcut from '../components/CourierShortcut'
 import TripDetails from './TripDetails'
 import MyOrders from './MyOrders'
@@ -125,89 +126,14 @@ export default function Home({ user, onLogout }) {
 
               {user?.courier && <CourierShortcut onOpen={() => setActiveTab('courier')} />}
 
-              <section className="js-home-hero relative isolate mb-9 overflow-hidden rounded-[30px] bg-[#292721] px-6 py-8 text-white sm:px-9 sm:py-10">
-                <div className="pointer-events-none absolute -right-12 -top-16 -z-10 h-64 w-64 rounded-full bg-brand/25 blur-3xl" />
-                <div className="relative z-10 max-w-xl">
-
-                  <p className="text-sm text-white/65">
-                    Bonjour {firstName}
-                  </p>
-
-                  <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-                    Une course ?
-                    <br />
-                    <span className="text-[#F0A477]">Un étudiant s'en charge.</span>
-                  </h1>
-
-                  <p className="mt-4 max-w-md text-sm leading-6 text-white/65 sm:text-base">
-                    Commande, on te livre dans ta chambre.
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => document.getElementById('shops')?.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start',
-                    })}
-                    className="mt-7 rounded-full bg-brand px-5 py-3 text-sm font-bold text-[#251F1B] transition hover:bg-[#F0A477] active:scale-95"
-                  >
-                    Découvrir les boutiques →
-                  </button>
-                </div>
-
-                <Icon name="bag" className="pointer-events-none absolute -bottom-6 -right-4 size-48 text-white/10" />
+              <section className="js-home-hero mb-6">
+                <p className="text-sm text-[#77746E]">Bonjour {firstName}</p>
+                <h1 className="text-2xl font-bold tracking-tight">
+                  {'Qu\u2019est-ce qu\u2019on te livre ?'}
+                </h1>
               </section>
 
-              <section id="shops" className="mb-12 scroll-mt-6">
-                <div className="mb-5 flex items-end justify-between gap-3">
-                  <div>
-                    <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                      Boutiques
-                    </h2>
-                  </div>
-                </div>
-
-                {loadingShops ? (
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                    {[1, 2, 3, 4].map((item) => (
-                      <div key={item} className="h-36 animate-pulse rounded-3xl bg-white" />
-                    ))}
-                  </div>
-                ) : shopError ? (
-                  <div className="rounded-3xl border border-[#F0D9CF] bg-white p-6 text-center">
-                    <p className="text-sm text-red-700">{shopError}</p>
-                  </div>
-                ) : shops.length > 0 ? (
-                  <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 py-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-4">
-                    {shops.map((shop) => (
-                      <button
-                        key={shop.id}
-                        type="button"
-                        onClick={() => setSelectedShop(shop)}
-                        className="js-shop-card group w-40 shrink-0 snap-start sm:w-auto rounded-3xl border border-[#ECE8E0] bg-white p-5 text-left transition duration-200 hover:-translate-y-1 hover:border-brand/50 hover:shadow-lg hover:shadow-[#292721]/5"
-                      >
-                        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FCEBDD] text-brand transition group-hover:scale-105">
-                          <Icon name="bag" />
-                        </div>
-                        <h3 className="font-bold leading-snug">{shop.name}</h3>
-                        <p className="mt-2 text-xs font-medium text-[#A96843]">
-                          {shop.partner ? 'Boutique partenaire' : 'Voir les produits'} →
-                        </p>
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="rounded-3xl border border-[#ECE8E0] bg-white px-5 py-10 text-center">
-                    <Icon name="bag" className="mx-auto size-9 text-brand" />
-                    <h3 className="mt-3 font-bold">Aucune boutique pour le moment</h3>
-                    <p className="mt-2 text-sm text-[#89857D]">
-                      Les boutiques disponibles apparaîtront ici.
-                    </p>
-                  </div>
-                )}
-              </section>
-
-              <section id="available-trips" className="scroll-mt-6">
+              <section id="available-trips" className="mb-10 scroll-mt-6">
                 <div className="mb-5 flex items-end justify-between gap-3">
                   <div>
                     <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
@@ -259,6 +185,49 @@ export default function Home({ user, onLogout }) {
                   </div>
                 )}
               </section>
+
+              <section id="shops" className="mb-12 scroll-mt-6">
+                <div className="mb-5 flex items-end justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+                      Boutiques
+                    </h2>
+                  </div>
+                </div>
+
+                {loadingShops ? (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                    {[1, 2, 3, 4].map((item) => (
+                      <div key={item} className="h-36 animate-pulse rounded-3xl bg-white" />
+                    ))}
+                  </div>
+                ) : shopError ? (
+                  <div className="rounded-3xl border border-[#F0D9CF] bg-white p-6 text-center">
+                    <p className="text-sm text-red-700">{shopError}</p>
+                  </div>
+                ) : shops.length > 0 ? (
+                  <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 py-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-4">
+                    {shops.map((shop) => (
+                      <ShopCard
+                        key={shop.id}
+                        shop={shop}
+                        openTrips={loading || error ? null : trips.filter((t) => t.status === 'OPEN' && new Date(t.closesAt) > new Date() && t.shops?.includes(shop.name)).length}
+                        onSelect={() => setSelectedShop(shop)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-3xl border border-[#ECE8E0] bg-white px-5 py-10 text-center">
+                    <Icon name="bag" className="mx-auto size-9 text-brand" />
+                    <h3 className="mt-3 font-bold">Aucune boutique pour le moment</h3>
+                    <p className="mt-2 text-sm text-[#89857D]">
+                      Les boutiques disponibles apparaîtront ici.
+                    </p>
+                  </div>
+                )}
+              </section>
+
+              
             </main>
           ) : activeTab === 'orders' ? (
             <MyOrders refreshKey={refreshOrders} />
