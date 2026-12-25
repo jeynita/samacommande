@@ -3,6 +3,8 @@ package sn.samacommande.samacommande.order;
 import java.time.Instant;
 import java.util.List;
 
+import sn.samacommande.samacommande.courier.PaymentProvider;
+
 public record OrderResponse(
     Long id,
     Long tripId,
@@ -16,6 +18,9 @@ public record OrderResponse(
     int deliveryFee,
     int itemsTotal,
     int total,
+    PaymentProvider paymentProvider,
+    String paymentNumber,
+    Instant paidAt,
     Instant createdAt
 ) {
     public static OrderResponse from(Order order) {
@@ -32,6 +37,9 @@ public record OrderResponse(
             order.getDeliveryFee(),
             order.getItemsTotal(),
             order.getTotal(),
+            order.getPaymentProvider(),
+            order.getPaymentNumber(),
+            order.getPaidAt(),
             order.getCreatedAt()
         );
     }

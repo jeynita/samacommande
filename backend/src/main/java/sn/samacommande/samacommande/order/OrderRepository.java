@@ -7,5 +7,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     List<Order> findByStudent_IdOrderByCreatedAtDesc(Long studentId);
 
+    List<Order> findByTrip_Courier_UserIdOrderByCreatedAtDesc(Long courierUserId);
+
     long countByTrip_IdAndStatusNot(Long tripId, OrderStatus status);
 }

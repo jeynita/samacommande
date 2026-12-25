@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.*;
+import sn.samacommande.samacommande.courier.PaymentProvider;
 import sn.samacommande.samacommande.shop.Shop;
 import sn.samacommande.samacommande.trip.Trip;
 import sn.samacommande.samacommande.user.User;
@@ -48,6 +49,13 @@ public class Order {
     @Column(nullable = false)
     private OrderStatus status = OrderStatus.PENDING_PAYMENT;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_provider")
+    private PaymentProvider paymentProvider;
+
+    @Column(name = "payment_number")
+    private String paymentNumber;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -64,7 +72,8 @@ public class Order {
 
     public Order(Trip trip, Shop shop, User student,
                  char deliveryPavilion, int deliveryRoom,
-                 int deliveryFee, int itemsTotal, int total) {
+                 int deliveryFee, int itemsTotal, int total,
+                 PaymentProvider paymentProvider, String paymentNumber) {
         this.trip = trip;
         this.shop = shop;
         this.student = student;
@@ -73,12 +82,22 @@ public class Order {
         this.deliveryFee = deliveryFee;
         this.itemsTotal = itemsTotal;
         this.total = total;
+        this.paymentProvider = paymentProvider;
+        this.paymentNumber = paymentNumber;
         this.status = OrderStatus.PENDING_PAYMENT;
         this.createdAt = Instant.now();
     }
 
     public void addItem(OrderItem item) {
         items.add(item);
+    }
+
+    public void confirmPayment() {
+        if (status != OrderStatus.PENDING_PAYMENT) {
+            throw new IllegalStateException("Cette commande ne peut pas être confirmée.");
+        }
+        this.status = OrderStatus.PAID;
+        this.paidAt = Instant.now();
     }
 
     public Long getId() { return id; }
@@ -91,6 +110,9 @@ public class Order {
     public int getItemsTotal() { return itemsTotal; }
     public int getTotal() { return total; }
     public OrderStatus getStatus() { return status; }
+    public PaymentProvider getPaymentProvider() { return paymentProvider; }
+    public String getPaymentNumber() { return paymentNumber; }
+    public Instant getPaidAt() { return paidAt; }
     public Instant getCreatedAt() { return createdAt; }
     public List<OrderItem> getItems() { return items; }
 }

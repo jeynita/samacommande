@@ -31,4 +31,17 @@ public class OrderController {
     public List<OrderResponse> getMine(@AuthenticationPrincipal Jwt jwt) {
         return service.getMine(Long.valueOf(jwt.getSubject()));
     }
+
+    @GetMapping("/courier")
+    public List<OrderResponse> getCourierOrders(@AuthenticationPrincipal Jwt jwt) {
+        return service.getCourierOrders(Long.valueOf(jwt.getSubject()));
+    }
+
+    @PostMapping("/{orderId}/confirm-payment")
+    public OrderResponse confirmPayment(
+        @AuthenticationPrincipal Jwt jwt,
+        @PathVariable Long orderId
+    ) {
+        return service.confirmPayment(Long.valueOf(jwt.getSubject()), orderId);
+    }
 }

@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import sn.samacommande.samacommande.courier.CourierPaymentAccount;
+import sn.samacommande.samacommande.courier.CourierPaymentAccountRepository;
+import sn.samacommande.samacommande.courier.PaymentProvider;
 import sn.samacommande.samacommande.product.Product;
 import sn.samacommande.samacommande.product.ProductRepository;
 import sn.samacommande.samacommande.shop.Shop;
@@ -26,13 +29,19 @@ public class OrderService {
     private final TripRepository trips;
     private final ProductRepository products;
     private final UserRepository users;
+    private final CourierPaymentAccountRepository paymentAccounts;
 
-    public OrderService(OrderRepository orders, TripRepository trips,
-                        ProductRepository products, UserRepository users) {
+    public OrderService(
+            OrderRepository orders,
+            TripRepository trips,
+            ProductRepository products,
+            UserRepository users,
+            CourierPaymentAccountRepository paymentAccounts) {
         this.orders = orders;
         this.trips = trips;
         this.products = products;
         this.users = users;
+        this.paymentAccounts = paymentAccounts;
     }
 
     @Transactional
@@ -131,11 +140,27 @@ public class OrderService {
             );
         }
 
+        PaymentProvider provider = request.paymentProvider();
+
+        if (provider == null) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Choisis un moyen de paiement."
+            );
+        }
+
+        CourierPaymentAccount account = paymentAccounts
+            .findByUserIdAndPaymentProvider(trip.getCourier().getUserId(), provider)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Ce livreur n'a pas configuré ce moyen de paiement."
+            ));
+
         Order order = new Order(
             trip, shop, student,
             request.deliveryPavilion().charAt(0),
             request.deliveryRoom(),
-            deliveryFee, itemsTotal, total
+            deliveryFee, itemsTotal, total,
+            provider, account.getPaymentNumber()
         );
 
         for (Product product : selectedProducts) {
@@ -151,5 +176,37 @@ public class OrderService {
     public List<OrderResponse> getMine(Long studentId) {
         return orders.findByStudent_IdOrderByCreatedAtDesc(studentId)
             .stream().map(OrderResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getCourierOrders(Long courierUserId) {
+        return orders.findByTrip_Courier_UserIdOrderByCreatedAtDesc(courierUserId)
+            .stream()
+            .map(OrderResponse::from)
+            .toList();
+    }
+
+    @Transactional
+    public OrderResponse confirmPayment(Long courierUserId, Long orderId) {
+        Order order = orders.findById(orderId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Commande introuvable."
+            ));
+
+        if (!order.getTrip().getCourier().getUserId().equals(courierUserId)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN, "Tu ne peux pas confirmer ce paiement."
+            );
+        }
+
+        if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Cette commande n'attend pas un paiement."
+            );
+        }
+
+        order.confirmPayment();
+
+        return OrderResponse.from(order);
     }
 }
