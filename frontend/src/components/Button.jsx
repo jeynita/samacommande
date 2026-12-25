@@ -1,11 +1,12 @@
-export default function Button({ loading, children, ...props }) {
+﻿export default function Button({ loading, children, ...props }) {
   return (
     <button
+      type="submit"
       disabled={loading}
-      className="h-12 w-full rounded-2xl bg-brand font-bold text-white shadow-lg shadow-brand/30 transition hover:bg-brand-dark active:scale-95 disabled:opacity-60"
+      className="flex h-12 w-full items-center justify-center rounded-xl bg-[#F05A36] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#DB4B2C] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
       {...props}
     >
-      {loading ? 'Un instant…' : children}
+      {loading ? 'Connexion en cours…' : children}
     </button>
   )
 }

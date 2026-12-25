@@ -3,39 +3,49 @@ import { formatPrice } from '../lib/format'
 
 export default function TripCard({ trip, onOrder }) {
   const left = useMinutesLeft(trip.closesAt)
-  const full = trip.orders >= trip.maxOrders
-  const closed = left === 0 || full
+  const closed = trip.status !== 'OPEN' || left === 0
   const urgent = left > 0 && left <= 10
 
   return (
-    <article data-reveal className="grid gap-3 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-ink/5">
-      <div className="flex items-center gap-3">
-        <div className="grid size-12 place-items-center rounded-full bg-gradient-to-br from-brand to-sun text-lg font-extrabold text-white">
-          {trip.courier[0]}
+    <article className="rounded-3xl border border-[#EAE7E0] bg-white p-5 transition hover:border-[#E8B28E]">
+      <div className="flex items-start gap-3">
+        <div className="grid size-11 shrink-0 place-items-center rounded-full bg-[#F8E9DD] font-bold text-[#B96837]">
+          {trip.courierFirstName?.[0]?.toUpperCase() || '?'}
         </div>
+
         <div className="min-w-0 flex-1">
-          <p className="font-extrabold leading-tight">{trip.courier} part en course</p>
-          <p className="truncate text-sm text-ink/60">🛍️ {trip.shops.join(' · ')}</p>
+          <p className="font-bold">
+            {trip.courierFirstName} part en course
+          </p>
+          <p className="mt-1 text-sm text-[#77746E]">
+            {trip.shops.join(' · ')}
+          </p>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${
-            closed ? 'bg-ink/10 text-ink/50' : urgent ? 'bg-red-100 text-red-600' : 'bg-sun/40'
-          }`}
-        >
-          {closed ? 'Fermé' : `⏱ ${left} min`}
+
+        <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
+          closed
+            ? 'bg-[#F0EFEC] text-[#77746E]'
+            : urgent
+              ? 'bg-[#FFF0E6] text-[#B96837]'
+              : 'bg-[#EDF4ED] text-[#527B55]'
+        }`}>
+          {closed ? 'Fermé' : `${left} min`}
         </span>
       </div>
 
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-ink/60">
-          {trip.orders}/{trip.maxOrders} commandes · livraison {formatPrice(trip.fee)}
-        </span>
+      <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#F0EEE9] pt-4">
+        <div>
+          <p className="text-xs text-[#89857D]">Livraison</p>
+          <p className="mt-1 font-bold">{formatPrice(trip.deliveryFee)}</p>
+        </div>
+
         <button
+          type="button"
           disabled={closed}
           onClick={() => onOrder(trip)}
-          className="h-10 rounded-xl bg-brand px-4 font-bold text-white transition active:scale-95 disabled:bg-ink/15 disabled:text-ink/40"
+          className="rounded-xl bg-[#D97945] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C96836] disabled:cursor-not-allowed disabled:bg-[#D8D5CF]"
         >
-          Commander
+          Voir le trajet
         </button>
       </div>
     </article>
