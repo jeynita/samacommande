@@ -5,6 +5,7 @@ import { getShops, getTrips } from '../api'
 import Icon from '../components/Icon'
 import Header from '../components/Header'
 import TripCard from '../components/TripCard'
+import ProductSearch from '../components/ProductSearch'
 import PendingPayment from '../components/PendingPayment'
 import ShopCard from '../components/ShopCard'
 import CourierShortcut from '../components/CourierShortcut'
@@ -139,6 +140,14 @@ export default function Home({ user, onLogout }) {
                   {'Qu\u2019est-ce qu\u2019on te livre ?'}
                 </h1>
               </section>
+
+              <ProductSearch
+                shops={shops}
+                onSelect={(shop) => {
+                  if (!chosenTrip?.shops?.includes(shop.name)) setChosenTrip(null)
+                  setSelectedShop(shop)
+                }}
+              />
 
               <section id="available-trips" className="mb-10 scroll-mt-6">
                 <div className="mb-5 flex items-end justify-between gap-3">
