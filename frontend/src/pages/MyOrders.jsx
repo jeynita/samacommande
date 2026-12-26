@@ -1,3 +1,5 @@
+import FeedbackForm from '../components/FeedbackForm'
+import OrderSteps from '../components/OrderSteps'
 import { useEffect, useState } from 'react'
 import { cancelOrder, getMyOrders } from '../api'
 import Icon from '../components/Icon'
@@ -54,19 +56,19 @@ export default function MyOrders({ refreshKey }) {
       </div>
 
       {loading ? (
-        <div className="animate-pulse rounded-3xl bg-white p-8 text-sm text-[#89857D]">
+        <div className="animate-pulse rounded-3xl bg-white p-8 text-sm text-[#6F6682]">
           Chargement de tes commandes...
         </div>
       ) : error ? (
         <div className="rounded-3xl border border-[#F0D9CF] bg-white p-6 text-center">
           <p className="font-semibold">Impossible de charger tes commandes.</p>
-          <p className="mt-2 text-sm text-[#89857D]">{error}</p>
+          <p className="mt-2 text-sm text-[#6F6682]">{error}</p>
         </div>
       ) : orders.length === 0 ? (
         <div className="rounded-3xl border border-[#F1E6F0] bg-white px-6 py-12 text-center">
           <Icon name="bag" className="mx-auto size-10 text-brand" />
           <h2 className="mt-4 font-bold">Pas encore de commande</h2>
-          <p className="mt-2 text-sm text-[#89857D]">
+          <p className="mt-2 text-sm text-[#6F6682]">
             Tes prochaines commandes apparaîtront ici.
           </p>
         </div>
@@ -76,7 +78,7 @@ export default function MyOrders({ refreshKey }) {
             <article key={order.id} className="rounded-3xl border border-[#F1E6F0] bg-white p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs text-[#89857D]">Commande #{order.id}</p>
+                  <p className="text-xs text-[#6F6682]">Commande #{order.id}</p>
                   <h2 className="mt-1 font-bold">{order.shopName}</h2>
                 </div>
                 <span className="rounded-full bg-[#F8EFE7] px-3 py-1.5 text-xs font-semibold text-[#A9663F]">
@@ -95,7 +97,7 @@ export default function MyOrders({ refreshKey }) {
                 ))}
               </div>
 
-              <div className="flex justify-between text-sm text-[#89857D]">
+              <div className="flex justify-between text-sm text-[#6F6682]">
                 <span>Livraison</span>
                 <span>{formatPrice(order.deliveryFee)}</span>
               </div>
@@ -103,9 +105,22 @@ export default function MyOrders({ refreshKey }) {
                 <span>Total</span>
                 <span className="text-[#C16D3D]">{formatPrice(order.total)}</span>
               </div>
-              <p className="mt-3 text-xs text-[#89857D]">
+              <p className="mt-3 text-xs text-[#6F6682]">
                 Livreur : {order.courierFirstName || 'À confirmer'} · Chambre {order.deliveryRoom}{order.deliveryPavilion}
               </p>
+              <OrderSteps status={order.status} />
+              {['PAID', 'DELIVERING'].includes(order.status) && order.paymentNumber && (
+                <a href={`tel:${order.paymentNumber.replace(/\s/g, '')}`}
+                  className="mt-4 block w-full rounded-2xl border border-[#EAE7E0] py-3 text-center text-sm font-bold">
+                  Appeler le livreur
+                </a>
+              )}
+              {order.status === 'PENDING_PAYMENT' && (
+                <p className="mt-4 rounded-2xl bg-[#F6F4FA] p-4 text-sm">
+                  {order.paymentProvider === 'WAVE' ? 'Wave' : 'Orange Money'} :{' '}
+                  <strong className="select-all text-lg">{order.paymentNumber || 'voir avec le livreur'}</strong>
+                </p>
+              )}
               {order.status === 'PENDING_PAYMENT' && (
                 <button type="button" onClick={() => cancel(order.id)}
                   className="mt-4 w-full rounded-xl border border-[#F1E6F0] px-4 py-3 text-sm font-semibold text-red-700">
@@ -116,6 +131,7 @@ export default function MyOrders({ refreshKey }) {
           ))}
         </div>
       )}
+      <FeedbackForm />
     </main>
   )
 }

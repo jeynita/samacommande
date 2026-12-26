@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { confirmOrderPayment, getCourierOrders, markDelivered, cancelOrder } from '../api'
 
-const formatPrice = (amount) =>
-  `${new Intl.NumberFormat('fr-FR').format(amount)} FCFA`
+import { formatPrice } from '../lib/format'
 
 const PAYMENT_LABELS = {
   WAVE: 'Wave',
@@ -72,7 +71,7 @@ export default function CourierOrders() {
     <section className="mb-8 rounded-3xl border border-[#F1E6F0] bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-5 flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A19A8E]">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6F6682]">
             Activité
           </p>
           <h2 className="mt-1 text-xl font-bold text-[#24163F]">
@@ -96,7 +95,7 @@ export default function CourierOrders() {
       )}
 
       {loading ? (
-        <p className="py-6 text-center text-sm text-[#89857D]">
+        <p className="py-6 text-center text-sm text-[#6F6682]">
           Chargement des commandes...
         </p>
       ) : !orders.some((o) => !['DELIVERED', 'CANCELLED'].includes(o.status)) ? (
@@ -104,7 +103,7 @@ export default function CourierOrders() {
           <p className="font-semibold text-[#454239]">
             Aucune commande pour le moment
           </p>
-          <p className="mt-1 text-sm text-[#89857D]">
+          <p className="mt-1 text-sm text-[#6F6682]">
             Les commandes de tes trajets apparaîtront ici.
           </p>
         </div>
@@ -124,7 +123,7 @@ export default function CourierOrders() {
                     <h3 className="font-bold text-[#24163F]">
                       {order.shopName}
                     </h3>
-                    <p className="mt-1 text-xs text-[#89857D]">
+                    <p className="mt-1 text-xs text-[#6F6682]">
                       Commande #{order.id}
                     </p>
                   </div>
@@ -176,21 +175,15 @@ export default function CourierOrders() {
 
                 <div className="mt-4 rounded-xl bg-[#FFFAF6] p-3 text-sm">
                   <div className="flex justify-between gap-3">
-                    <span className="text-[#89857D]">Paiement</span>
+                    <span className="text-[#6F6682]">Paiement</span>
                     <span className="font-semibold text-[#454239]">
                       {PAYMENT_LABELS[order.paymentProvider] || order.paymentProvider}
                     </span>
                   </div>
                   <div className="mt-2 flex justify-between gap-3">
-                    <span className="text-[#89857D]">Numéro</span>
+                    <span className="text-[#6F6682]">Livraison</span>
                     <span className="font-semibold text-[#454239]">
-                      {order.paymentNumber}
-                    </span>
-                  </div>
-                  <div className="mt-2 flex justify-between gap-3">
-                    <span className="text-[#89857D]">Livraison</span>
-                    <span className="font-semibold text-[#454239]">
-                      {order.deliveryRoom}, pavillon {order.deliveryPavilion}
+                      Chambre {order.deliveryRoom}{order.deliveryPavilion}
                     </span>
                   </div>
                 </div>

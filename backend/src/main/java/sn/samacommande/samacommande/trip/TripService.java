@@ -90,4 +90,14 @@ public class TripService {
 
         return TripResponse.from(trips.save(trip));
     }
+
+    @Transactional
+    public void close(Long userId, Long tripId) {
+        Trip trip = trips.findForUpdate(tripId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trajet introuvable."));
+        if (!trip.getCourier().getUserId().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Ce trajet n'est pas le tien.");
+        }
+        trip.close();
+    }
 }

@@ -5,7 +5,7 @@ export default function Header({ user, onLogout }) {
         <p className="text-lg font-extrabold tracking-tight">
           Sama<span className="text-brand">Commande</span>
         </p>
-        <p className="text-sm text-[#77746E]">Chambre {user.room}</p>
+        <p className="text-sm text-[#6F6682]">Chambre {user.room}</p>
       </div>
 
       <details className="relative">

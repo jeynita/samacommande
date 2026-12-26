@@ -1,11 +1,65 @@
 # SamaCommande
 
-Plateforme de livraison communautaire pour le campus ESP/UCAD (Dakar).
-Des étudiants-livreurs annoncent leurs trajets vers les boutiques du campus ;
-les autres étudiants leur passent commande, surtout le soir.
+Application de courses entre étudiants sur le campus ESP/UCAD : un étudiant livreur annonce un trajet, les autres commandent dessus et sont livrés dans leur chambre.
 
-Projet d'IHM, développé pour être réellement utilisé sur le campus.
+## Fonctionnalités
 
-Stack prévue : Spring Boot + PostgreSQL, PWA mobile-first.
+**Étudiant**
+- Inscription et connexion par téléphone et PIN
+- Commande sur un trajet ouvert
+- Paiement Wave ou Orange Money, transféré directement au livreur
+- Suivi de commande, annulation avant confirmation du paiement
+- Envoi d'un avis
 
-Statut : en conception.
+**Livreur** (validé par l'administrateur)
+- Publication et fermeture de trajets
+- Confirmation des paiements, livraison
+
+**Administrateur**
+- Validation des livreurs
+- Photos des boutiques et des produits
+- Lecture des retours
+
+## Technologies
+
+- Backend : Spring Boot 4, PostgreSQL, Flyway, JWT
+- Frontend : React, Vite, Tailwind CSS, GSAP, PWA
+- Déploiement : Docker
+
+## Lancer en local
+
+Prérequis : Java 25, Node.js 22, PostgreSQL.
+
+Variables d'environnement du backend :
+
+| Variable | Rôle |
+|---|---|
+| SPRING_DATASOURCE_URL | adresse JDBC de la base |
+| SPRING_DATASOURCE_USERNAME | utilisateur |
+| SPRING_DATASOURCE_PASSWORD | mot de passe |
+| APP_SECURITY_PIN_PEPPER | secret d'au moins 32 caractères, à conserver |
+| APP_SECURITY_JWT_SECRET | secret d'au moins 32 caractères |
+
+Backend :
+
+~~~
+cd backend
+./mvnw spring-boot:run
+~~~
+
+Frontend :
+
+~~~
+cd frontend
+npm install
+npm run dev
+~~~
+
+Puis ouvrir http://localhost:5173.
+
+Pour créer un administrateur, inscrire un compte puis mettre `is_admin` à `true` dans la table `users`.
+
+## État du projet
+
+En développement. Pas encore en ligne.
+

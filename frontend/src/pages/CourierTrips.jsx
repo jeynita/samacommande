@@ -1,3 +1,4 @@
+import MyTrips from '../components/MyTrips'
 import { useEffect, useState } from 'react'
 import { createTrip, getMyCourierProfile, getShops } from '../api'
 import CourierOrders from '../components/CourierOrders'
@@ -189,6 +190,7 @@ export default function CourierTrips({ onCreated }) {
     <main className="min-h-screen bg-[#FFFAF6] px-4 pb-32 pt-5 text-[#24163F]">
       <div className="mx-auto max-w-xl">
         <CourierOrders />
+        <MyTrips key={success} />
         <h1 className="mb-4 text-2xl font-bold">Nouveau trajet</h1>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -251,7 +253,7 @@ export default function CourierTrips({ onCreated }) {
           {error && <p role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
           {success && <p role="status" className="rounded-2xl bg-green-50 p-4 text-sm font-semibold text-green-800">{success}</p>}
 
-          <div className="sticky bottom-24 z-10">
+          <div>
             <button type="submit" disabled={submitting || shops.length === 0}
               className="w-full rounded-2xl bg-brand py-4 font-bold text-white shadow-lg disabled:opacity-50">
               {submitting ? 'Publication...' : 'Publier mon trajet'}

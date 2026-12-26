@@ -48,7 +48,7 @@ export default function ProductSearch({ shops, onSelect }) {
                 className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2 text-left">
                 <span className="min-w-0">
                   <span className="block truncate font-bold">{product.name}</span>
-                  <span className="block text-sm text-[#77746E]">{shop.name}</span>
+                  <span className="block text-sm text-[#6F6682]">{shop.name}</span>
                 </span>
                 <span className="shrink-0 font-bold text-brand">{formatPrice(product.price)}</span>
               </button>

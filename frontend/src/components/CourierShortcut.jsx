@@ -37,7 +37,7 @@ export default function CourierShortcut({ onOpen }) {
         <span className="block font-bold">
           {`${total} commande${total > 1 ? 's' : ''} \u00e0 traiter`}
         </span>
-        <span className="block text-sm text-[#77746E]">{details}</span>
+        <span className="block text-sm text-[#6F6682]">{details}</span>
       </span>
       <span
         aria-hidden="true"
