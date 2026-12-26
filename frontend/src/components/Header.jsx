@@ -1,13 +1,28 @@
-export default function Header({ user }) {
+export default function Header({ user, onLogout }) {
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between bg-cream/90 px-4 backdrop-blur lg:px-10">
+    <header className="mx-auto flex max-w-6xl items-center justify-between px-4 pt-4 sm:px-8 lg:px-10">
       <div>
-        <p className="text-xs font-semibold text-ink/50">Livrer à</p>
-        <p className="font-extrabold">📍 Chambre {user.room}</p>
+        <p className="text-lg font-extrabold tracking-tight">
+          Sama<span className="text-brand">Commande</span>
+        </p>
+        <p className="text-sm text-[#77746E]">Chambre {user.room}</p>
       </div>
-      <div className="grid size-10 place-items-center rounded-full bg-ink text-sm font-bold text-white">
-        {user.firstName[0]}
-      </div>
+
+      <details className="relative">
+        <summary
+          aria-label="Mon compte"
+          className="grid size-11 cursor-pointer list-none place-items-center rounded-full bg-[#24163F] text-sm font-bold text-white [&::-webkit-details-marker]:hidden"
+        >
+          {user.firstName?.[0]?.toUpperCase() || '?'}
+        </summary>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="absolute right-0 z-30 mt-2 whitespace-nowrap rounded-2xl border border-[#F1E6F0] bg-white px-4 py-3 text-sm font-semibold shadow-lg"
+        >
+          Se déconnecter
+        </button>
+      </details>
     </header>
   )
 }

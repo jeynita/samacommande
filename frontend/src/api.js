@@ -1,20 +1,99 @@
 const MESSAGES = {
   400: 'Champs invalides.',
-  401: 'Numéro ou PIN incorrect.',
-  403: 'Compte suspendu.',
-  409: 'Ce numéro est déjà inscrit.',
-  429: 'Trop d’essais, réessaie dans 15 minutes.',
+  401: 'Session expirée. Reconnecte-toi.',
+  403: 'Accès refusé.',
+  409: 'Cette action est actuellement impossible.',
+  429: 'Trop de tentatives. Réessaie plus tard.',
 }
 
-async function post(url, data) {
+const TOKEN_KEY = 'token'
+
+export function getToken() {
+  try { return localStorage.getItem(TOKEN_KEY) } catch { return null }
+}
+
+function setToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token)
+    else localStorage.removeItem(TOKEN_KEY)
+  } catch {}
+}
+
+async function request(url, { method = 'GET', data } = {}) {
+  const token = getToken()
+  const headers = {}
+
+  if (data) headers['Content-Type'] = 'application/json'
+  if (token) headers.Authorization = `Bearer ${token}`
+
   const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
+    method,
+    headers,
+    body: data ? JSON.stringify(data) : undefined,
   })
-  if (!res.ok) throw new Error(MESSAGES[res.status] || 'Erreur serveur.')
+
+  if (!res.ok) {
+    let message = MESSAGES[res.status] || 'Une erreur est survenue.'
+
+    try {
+      const body = await res.json()
+      if (body.message) message = body.message
+      else if (body.detail) message = body.detail
+    } catch {}
+
+    const error = new Error(message)
+    error.status = res.status
+    throw error
+  }
+
+  if (res.status === 204) return null
   return res.json()
 }
 
-export const register = (data) => post('/api/auth/register', data)
-export const login = (data) => post('/api/auth/login', data)
+async function authenticate(url, data) {
+  setToken(null)
+  const { token, user } = await request(url, { method: 'POST', data })
+  setToken(token)
+  return user
+}
+
+export const register = (data) => authenticate('/api/auth/register', data)
+export const login = (data) => authenticate('/api/auth/login', data)
+export const me = () => request('/api/auth/me')
+export const logout = () => setToken(null)
+
+export const getShops = () => request('/api/shops')
+export const getProducts = (shopId) => request(`/api/shops/${shopId}/products`)
+
+export const getTrips = () => request('/api/trips')
+export const createOrder = (data) => request('/api/orders', {
+  method: 'POST',
+  data,
+})
+export const getMyOrders = () => request('/api/orders/me')
+export const getCourierOrders = () => request('/api/orders/courier')
+export const confirmOrderPayment = (orderId) => request(`/api/orders/${orderId}/confirm-payment`, {
+  method: 'POST',
+})
+export const getMyCourierProfile = () => request('/api/courier/me')
+export const createTrip = (data) => request('/api/trips', {
+  method: 'POST',
+  data,
+})
+
+const orderAction = (action) => (orderId) =>
+  request(`/api/orders/${orderId}/${action}`, { method: 'POST' })
+
+export const cancelOrder = orderAction('cancel')
+export const startDelivery = orderAction('start-delivery')
+export const markDelivered = orderAction('delivered')
+
+export const applyCourier = (data) => request('/api/courier/applications', {
+  method: 'POST',
+  data,
+})
+export const getPaymentMethods = (id) => request(`/api/courier/${id}/payment-methods`)
+
+export const getPendingCouriers = () => request('/api/admin/couriers/pending')
+export const reviewCourier = (userId, action) =>
+  request(`/api/admin/couriers/${userId}/${action}`, { method: 'POST' })

@@ -72,6 +72,7 @@ public class User {
     public char getPavilion() { return pavilion; }
     public int getRoomNumber() { return roomNumber; }
     public boolean isCourier() { return courier; }
+    public void approveCourier() { this.courier = true; }
     public boolean isAdmin() { return admin; }
     public boolean isSuspended() { return suspended; }
 
