@@ -5,6 +5,7 @@ import { getShops, getTrips } from '../api'
 import Icon from '../components/Icon'
 import Header from '../components/Header'
 import TripCard from '../components/TripCard'
+import AdminCouriers from '../components/AdminCouriers'
 import BecomeCourier from '../components/BecomeCourier'
 import ProductSearch from '../components/ProductSearch'
 import PendingPayment from '../components/PendingPayment'
@@ -134,6 +135,8 @@ export default function Home({ user, onLogout }) {
               {user?.courier && <CourierShortcut onOpen={() => setActiveTab('courier')} />}
 
               <PendingPayment onOpen={() => setActiveTab('orders')} />
+
+              {user?.admin && <AdminCouriers />}
 
               <section className="js-home-hero mb-6">
                 <p className="text-sm text-[#77746E]">Bonjour {firstName}</p>

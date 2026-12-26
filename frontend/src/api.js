@@ -93,3 +93,7 @@ export const applyCourier = (data) => request('/api/courier/applications', {
   data,
 })
 export const getPaymentMethods = (id) => request(`/api/courier/${id}/payment-methods`)
+
+export const getPendingCouriers = () => request('/api/admin/couriers/pending')
+export const reviewCourier = (userId, action) =>
+  request(`/api/admin/couriers/${userId}/${action}`, { method: 'POST' })
