@@ -52,6 +52,7 @@ public class Trip {
         this.shops = new LinkedHashSet<>(shops);
     }
 
+    public void close() { this.status = TripStatus.CLOSED; }
     public Long getId() { return id; }
     public CourierProfile getCourier() { return courier; }
     public Instant getDepartsAt() { return departsAt; }

@@ -31,4 +31,10 @@ public class TripController {
     ) {
         return service.create(Long.valueOf(jwt.getSubject()), request);
     }
+
+    @PostMapping("/{tripId}/close")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void close(@AuthenticationPrincipal Jwt jwt, @PathVariable Long tripId) {
+        service.close(Long.valueOf(jwt.getSubject()), tripId);
+    }
 }

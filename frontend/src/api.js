@@ -106,3 +106,5 @@ export async function uploadPhoto(kind, id, blob) {
   })
   if (!res.ok) throw new Error('Envoi refus\u00e9.')
 }
+
+export const closeTrip = (id) => request(`/api/trips/${id}/close`, { method: 'POST' })

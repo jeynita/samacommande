@@ -1,3 +1,4 @@
+import MyTrips from '../components/MyTrips'
 import { useEffect, useState } from 'react'
 import { createTrip, getMyCourierProfile, getShops } from '../api'
 import CourierOrders from '../components/CourierOrders'
@@ -189,6 +190,7 @@ export default function CourierTrips({ onCreated }) {
     <main className="min-h-screen bg-[#FFFAF6] px-4 pb-32 pt-5 text-[#24163F]">
       <div className="mx-auto max-w-xl">
         <CourierOrders />
+        <MyTrips key={success} />
         <h1 className="mb-4 text-2xl font-bold">Nouveau trajet</h1>
 
         <form onSubmit={handleSubmit} className="space-y-4">
