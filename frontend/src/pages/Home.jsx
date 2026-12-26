@@ -8,6 +8,7 @@ import Icon from '../components/Icon'
 import Header from '../components/Header'
 import NotifButton from '../components/NotifButton'
 import TripCard from '../components/TripCard'
+import Reorder from '../components/Reorder'
 import AdminCouriers from '../components/AdminCouriers'
 import BecomeCourier from '../components/BecomeCourier'
 import ProductSearch from '../components/ProductSearch'
@@ -24,6 +25,8 @@ export default function Home({ user, onLogout }) {
   const trips = allTrips.filter((trip) => trip.courierId !== user?.id)
   const [selectedShop, setSelectedShop] = useState(null)
   const [chosenTrip, setChosenTrip] = useState(null)
+  const [reorder, setReorder] = useState(null)
+  useEffect(() => { if (!selectedShop) setReorder(null) }, [selectedShop])
   const [activeTab, setActiveTab] = useState('trips')
   const [showCourier, setShowCourier] = useState(false)
   const [refreshOrders, setRefreshOrders] = useState(0)
@@ -131,6 +134,7 @@ export default function Home({ user, onLogout }) {
           user={user}
           onBack={returnToHome}
           initialTripId={chosenTrip?.id}
+          initialQuantities={reorder?.shopId === selectedShop.id ? reorder.quantities : undefined}
           onOrderCreated={() => setRefreshOrders((value) => value + 1)}
         />
       ) : (
@@ -143,6 +147,14 @@ export default function Home({ user, onLogout }) {
               {user?.courier && <CourierShortcut onOpen={() => setActiveTab('courier')} />}
 
               <PendingPayment onOpen={() => setActiveTab('orders')} />
+              <Reorder
+                shops={shops}
+                onReorder={(shop, quantities) => {
+                  setChosenTrip(null)
+                  setReorder({ shopId: shop.id, quantities })
+                  setSelectedShop(shop)
+                }}
+              />
 
 
               <section className="js-home-hero mb-6">

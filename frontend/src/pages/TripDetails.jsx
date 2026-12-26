@@ -10,9 +10,9 @@ function lastMethod() {
   try { return localStorage.getItem(KEY) || 'WAVE' } catch { return 'WAVE' }
 }
 
-export default function TripDetails({ shop, trips, user, onBack, onOrderCreated, initialTripId }) {
+export default function TripDetails({ shop, trips, user, onBack, onOrderCreated, initialTripId, initialQuantities }) {
   const [products, setProducts] = useState([])
-  const [quantities, setQuantities] = useState({})
+  const [quantities, setQuantities] = useState(initialQuantities || {})
   const [tripId, setTripId] = useState(initialTripId)
   const [methods, setMethods] = useState(['WAVE', 'ORANGE_MONEY'])
   const [provider, setProvider] = useState(lastMethod)
