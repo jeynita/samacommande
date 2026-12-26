@@ -55,7 +55,7 @@ public class OrderService {
             );
         }
 
-        Trip trip = trips.findById(request.tripId())
+        Trip trip = trips.findForUpdate(request.tripId())
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Trajet introuvable."
             ));
@@ -219,7 +219,8 @@ public class OrderService {
     @Transactional
     public OrderResponse cancel(Long studentId, Long orderId) {
         Order order = lock(orderId);
-        if (!order.getStudent().getId().equals(studentId)) {
+        if (!order.getStudent().getId().equals(studentId)
+                && !order.getTrip().getCourier().getUserId().equals(studentId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Ce n'est pas ta commande.");
         }
         require(order, OrderStatus.PENDING_PAYMENT, "Cette commande ne peut plus être annulée.");

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { confirmOrderPayment, getCourierOrders, markDelivered } from '../api'
+import { confirmOrderPayment, getCourierOrders, markDelivered, cancelOrder } from '../api'
 
 const formatPrice = (amount) =>
   `${new Intl.NumberFormat('fr-FR').format(amount)} FCFA`
@@ -205,6 +205,16 @@ export default function CourierOrders() {
                     {processing === order.id
                       ? 'Confirmation...'
                       : 'Confirmer le paiement reçu'}
+                  </button>
+                )}
+                {pending && (
+                  <button
+                    type="button"
+                    disabled={processing === order.id}
+                    onClick={() => window.confirm('Annuler cette commande ? Verifie d\u2019abord que tu n\u2019as rien recu.') && advance(order.id, cancelOrder)}
+                    className="mt-2 w-full rounded-xl border border-red-200 px-4 py-3 text-sm font-semibold text-red-700 disabled:opacity-50"
+                  >
+                    {'Annuler (non pay\u00e9e)'}
                   </button>
                 )}
                 {(paid || order.status === 'DELIVERING') && (
