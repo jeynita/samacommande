@@ -4,78 +4,34 @@ const TABS = [
 ]
 
 export default function AuthLayout({ mode, onChange, children }) {
+  const icon = document.querySelector('link[rel="apple-touch-icon"], link[rel="icon"]')?.href
+
   return (
-    <main className="min-h-dvh bg-[#F8F6F1] text-[#24163F] lg:grid lg:grid-cols-2">
-
-      <section className="flex min-h-[210px] flex-col justify-between bg-brand px-6 py-6 text-white sm:px-10 lg:min-h-dvh lg:px-16 lg:py-12">
-
-        <div className="flex items-center gap-3">
-          <div className="grid size-10 place-items-center rounded-xl bg-white text-lg font-black text-brand">
-            S.
-          </div>
-          <span className="text-lg font-bold tracking-tight">
-            SamaCommande
-          </span>
+    <main className="min-h-dvh pb-10 text-[#24163F]">
+      <header className="relative overflow-hidden rounded-b-[40px] bg-gradient-to-br from-[#E2470F] to-[#C2185B] px-6 pb-24 pt-10 text-center text-white">
+        <div aria-hidden="true" className="absolute -right-16 -top-20 size-56 rounded-full bg-[#FFB000]/40 blur-2xl" />
+        <div className="relative">
+          {icon && <img src={icon} alt="" className="mx-auto size-20 rounded-3xl shadow-xl shadow-black/20" />}
+          <h1 className="mt-4 text-3xl font-extrabold">SamaCommande</h1>
+          <p className="mt-1 text-white/90">{'Livr\u00e9 jusqu\u2019\u00e0 ta chambre.'}</p>
         </div>
+      </header>
 
-        <div className="mt-8 lg:mt-0 lg:max-w-lg">
-          <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-            Les courses du campus, plus simplement.
-          </h1>
-
-          <p className="mt-3 max-w-md text-sm leading-6 text-white/85 sm:text-base">
-            Commande ce qu'il te faut. Un étudiant te le rapporte directement à ta chambre.
-          </p>
-        </div>
-
-        <p className="mt-8 hidden text-xs text-white/70 lg:block">
-          SamaCommande · ESP / UCAD
-        </p>
-      </section>
-
-      <section className="relative -mt-5 flex flex-1 items-center justify-center rounded-t-3xl bg-[#F8F6F1] px-4 pb-8 pt-7 sm:px-8 lg:mt-0 lg:rounded-none lg:px-12 lg:py-12">
-
-        <div className="w-full max-w-md">
-
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold tracking-tight">
-              {mode === 'login' ? 'Connexion' : 'Créer un compte'}
-            </h2>
-
-            <p className="mt-2 text-sm text-[#6F6682]">
-              {mode === 'login'
-                ? 'Entre tes informations pour continuer.'
-                : 'Quelques informations et tu pourras commencer.'}
-            </p>
+      <div className="relative mx-auto -mt-14 max-w-md px-4">
+        <div className="rounded-3xl bg-white p-5 shadow-xl shadow-[#24163F]/10 sm:p-7">
+          <div className="mb-6 grid grid-cols-2 gap-1 rounded-2xl bg-[#F6F4FA] p-1">
+            {TABS.map((tab) => (
+              <button key={tab.id} type="button" aria-pressed={mode === tab.id}
+                onClick={() => onChange(tab.id)}
+                className={`min-h-11 rounded-xl text-sm font-bold ${mode === tab.id ? 'bg-[#24163F] text-white shadow' : 'text-[#6F6682]'}`}>
+                {tab.label}
+              </button>
+            ))}
           </div>
-
-          <div className="rounded-2xl border border-[#F1E6F0] bg-white p-4 shadow-sm sm:p-6">
-
-            <div className="mb-6 grid grid-cols-2 rounded-xl bg-[#F5F3EF] p-1">
-              {TABS.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => onChange(tab.id)}
-                  className={`h-10 rounded-lg text-sm font-semibold transition ${
-                    mode === tab.id
-                      ? 'bg-white text-[#24163F] shadow-sm'
-                      : 'text-[#6F6682] hover:text-[#24163F]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            {children}
-          </div>
-
-          <p className="mt-6 text-center text-xs text-[#6F6682]">
-            SamaCommande
-          </p>
+          {children}
         </div>
-      </section>
+        <p className="mt-6 text-center text-xs text-[#6F6682]">{'ESP \u00b7 UCAD'}</p>
+      </div>
     </main>
   )
 }
