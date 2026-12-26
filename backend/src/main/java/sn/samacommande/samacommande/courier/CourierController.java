@@ -53,4 +53,9 @@ public class CourierController {
     private Long userId(Jwt jwt) {
         return Long.valueOf(jwt.getSubject());
     }
+
+    @GetMapping("/courier/{courierId}/payment-methods")
+    public List<PaymentProvider> paymentMethods(@PathVariable Long courierId) {
+        return service.paymentMethods(courierId);
+    }
 }

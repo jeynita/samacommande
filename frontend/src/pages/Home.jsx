@@ -5,6 +5,7 @@ import { getShops, getTrips } from '../api'
 import Icon from '../components/Icon'
 import Header from '../components/Header'
 import TripCard from '../components/TripCard'
+import BecomeCourier from '../components/BecomeCourier'
 import ProductSearch from '../components/ProductSearch'
 import PendingPayment from '../components/PendingPayment'
 import ShopCard from '../components/ShopCard'
@@ -249,6 +250,7 @@ export default function Home({ user, onLogout }) {
               </section>
 
               
+              {!user?.courier && !user?.admin && <BecomeCourier />}
             </main>
           ) : activeTab === 'orders' ? (
             <MyOrders refreshKey={refreshOrders} />

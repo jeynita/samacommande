@@ -55,27 +55,25 @@ public class CourierService {
         }
 
         // Conservation du champ historique avec le numéro Wave.
+        String wave = request.waveNumber();
+        String orange = request.orangeMoneyNumber();
+        if (wave == null && orange == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Donne au moins un numero.");
+        }
+
         CourierProfile profile = new CourierProfile(
             user,
-            request.waveNumber().trim(),
-            PaymentProvider.WAVE,
+            wave != null ? wave : orange,
+            wave != null ? PaymentProvider.WAVE : PaymentProvider.ORANGE_MONEY,
             request.defaultFee()
         );
 
         profiles.save(profile);
 
-        paymentAccounts.saveAll(List.of(
-            new CourierPaymentAccount(
-                userId,
-                PaymentProvider.WAVE,
-                request.waveNumber().trim()
-            ),
-            new CourierPaymentAccount(
-                userId,
-                PaymentProvider.ORANGE_MONEY,
-                request.orangeMoneyNumber().trim()
-            )
-        ));
+        List<CourierPaymentAccount> accounts = new java.util.ArrayList<>();
+        if (wave != null) accounts.add(new CourierPaymentAccount(userId, PaymentProvider.WAVE, wave));
+        if (orange != null) accounts.add(new CourierPaymentAccount(userId, PaymentProvider.ORANGE_MONEY, orange));
+        paymentAccounts.saveAll(accounts);
 
         return response(profile);
     }
@@ -142,5 +140,12 @@ public class CourierService {
         if (!admin.isAdmin() || admin.isSuspended()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
+    }
+
+    @Transactional(readOnly = true)
+    public List<PaymentProvider> paymentMethods(Long courierUserId) {
+        return paymentAccounts.findByUserId(courierUserId).stream()
+            .map(CourierPaymentAccount::getPaymentProvider)
+            .toList();
     }
 }

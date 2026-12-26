@@ -87,3 +87,9 @@ const orderAction = (action) => (orderId) =>
 export const cancelOrder = orderAction('cancel')
 export const startDelivery = orderAction('start-delivery')
 export const markDelivered = orderAction('delivered')
+
+export const applyCourier = (data) => request('/api/courier/applications', {
+  method: 'POST',
+  data,
+})
+export const getPaymentMethods = (id) => request(`/api/courier/${id}/payment-methods`)

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { createOrder, getProducts } from '../api'
+import { createOrder, getPaymentMethods, getProducts } from '../api'
 import { formatPrice } from '../lib/format'
 
 export default function TripDetails({ shop, trips, user, onBack, onOrderCreated, initialTripId }) {
@@ -50,6 +50,21 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated,
   )
 
   const count = items.reduce((sum, product) => sum + quantities[product.id], 0)
+
+  const [methods, setMethods] = useState(['WAVE', 'ORANGE_MONEY'])
+
+  useEffect(() => {
+    if (!selectedTrip) return
+    let active = true
+    getPaymentMethods(selectedTrip.courierId)
+      .then((list) => {
+        if (!active || !list.length) return
+        setMethods(list)
+        setPaymentProvider((current) => list.includes(current) ? current : list[0])
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [selectedTrip?.courierId])
 
   function goToNextStep() {
     document.getElementById(selectedTrip ? 'paiement' : 'trajets')
@@ -202,7 +217,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated,
             {[
               { value: 'WAVE', label: 'Wave' },
               { value: 'ORANGE_MONEY', label: 'Orange Money' },
-            ].map((method) => (
+            ].filter((method) => methods.includes(method.value)).map((method) => (
               <button key={method.value} type="button"
                 onClick={() => setPaymentProvider(method.value)}
                 className={`rounded-xl border p-4 font-bold transition ${

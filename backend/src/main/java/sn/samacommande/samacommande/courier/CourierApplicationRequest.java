@@ -7,11 +7,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 public record CourierApplicationRequest(
-    @NotBlank
     @Pattern(regexp = "^7[0-9]{8}$")
     String waveNumber,
 
-    @NotBlank
     @Pattern(regexp = "^7[0-9]{8}$")
     String orangeMoneyNumber,
 
