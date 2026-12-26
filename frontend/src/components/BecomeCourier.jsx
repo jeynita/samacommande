@@ -5,7 +5,7 @@ const PHONE = /^7[0-9]{8}$/
 
 export default function BecomeCourier() {
   const [status, setStatus] = useState('loading')
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
   const [wave, setWave] = useState('')
   const [orange, setOrange] = useState('')
   const [fee, setFee] = useState(150)

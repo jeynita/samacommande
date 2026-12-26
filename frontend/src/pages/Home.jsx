@@ -25,6 +25,7 @@ export default function Home({ user, onLogout }) {
   const [selectedShop, setSelectedShop] = useState(null)
   const [chosenTrip, setChosenTrip] = useState(null)
   const [activeTab, setActiveTab] = useState('trips')
+  const [showCourier, setShowCourier] = useState(false)
   const [refreshOrders, setRefreshOrders] = useState(0)
   const [refreshTrips, setRefreshTrips] = useState(0)
   const [refreshShops, setRefreshShops] = useState(0)
@@ -120,7 +121,7 @@ export default function Home({ user, onLogout }) {
 
   return (
     <div ref={ref} className="min-h-dvh bg-[#FFFAF6] pb-28 text-[#24163F]">
-      <Header user={user} onLogout={onLogout} />
+      <Header user={user} onLogout={onLogout} onBecomeCourier={!user?.courier && !user?.admin ? () => { setSelectedShop(null); setActiveTab('trips'); setShowCourier(true); window.scrollTo(0, 0) } : null} />
       <NotifButton />
 
       {selectedShop ? (
@@ -136,6 +137,8 @@ export default function Home({ user, onLogout }) {
         <>
           {activeTab === 'trips' ? (
             <main className="mx-auto max-w-6xl px-4 pb-8 pt-5 sm:px-8 lg:px-10">
+
+              {showCourier && <div className="mb-6"><BecomeCourier /></div>}
 
               {user?.courier && <CourierShortcut onOpen={() => setActiveTab('courier')} />}
 
@@ -257,7 +260,7 @@ export default function Home({ user, onLogout }) {
               </section>
 
               
-              {!user?.courier && !user?.admin && <BecomeCourier />}
+              
             </main>
           ) : activeTab === 'admin' ? (
             <main className="mx-auto max-w-3xl px-4 pt-5">
