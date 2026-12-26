@@ -24,3 +24,19 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(32px) scale(.97); } }
+
+
+/* coup de jeune */
+@theme {
+  --color-brand: #E2470F;
+  --color-brand-dark: #B93606;
+}
+
+body { background: #FFFAF6; color: #24163F; }
+
+button { transition: transform .15s ease, background-color .2s ease; }
+button:not(:disabled):active { transform: scale(.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+}

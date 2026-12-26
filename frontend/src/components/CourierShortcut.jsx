@@ -28,7 +28,7 @@ export default function CourierShortcut({ onOpen }) {
     <button
       type="button"
       onClick={onOpen}
-      className="group mb-5 flex w-full items-center gap-4 rounded-3xl border border-[#ECE8E0] bg-white p-4 text-left shadow-lg shadow-black/5 transition duration-200 hover:border-brand/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:scale-[0.98] motion-reduce:transition-none"
+      className="group mb-5 flex w-full items-center gap-4 rounded-3xl border border-[#F1E6F0] bg-white p-4 text-left shadow-lg shadow-black/5 transition duration-200 hover:border-brand/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:scale-[0.98] motion-reduce:transition-none"
     >
       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand/10 text-brand">
         <Icon name="bike" />
@@ -41,7 +41,7 @@ export default function CourierShortcut({ onOpen }) {
       </span>
       <span
         aria-hidden="true"
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-[#252421] text-white transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-[#24163F] text-white transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
       >
         {'\u2192'}
       </span>

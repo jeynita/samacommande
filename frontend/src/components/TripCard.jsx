@@ -22,7 +22,7 @@ export default function TripCard({ trip, onOrder }) {
   const urgent = !closed && left <= 30
 
   return (
-    <article className="rounded-3xl border border-[#EAE7E0] bg-white p-5 shadow-sm">
+    <article className="rounded-3xl border border-[#F1E6F0] bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="text-lg font-bold">{trip.courierFirstName}</h3>

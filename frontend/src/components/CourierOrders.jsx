@@ -69,13 +69,13 @@ export default function CourierOrders() {
   }
 
   return (
-    <section className="mb-8 rounded-3xl border border-[#EAE7E0] bg-white p-5 shadow-sm sm:p-6">
+    <section className="mb-8 rounded-3xl border border-[#F1E6F0] bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-5 flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A19A8E]">
             Activité
           </p>
-          <h2 className="mt-1 text-xl font-bold text-[#25241F]">
+          <h2 className="mt-1 text-xl font-bold text-[#24163F]">
             Mes commandes
           </h2>
         </div>
@@ -83,7 +83,7 @@ export default function CourierOrders() {
         <button
           type="button"
           onClick={loadOrders}
-          className="rounded-xl border border-[#EAE7E0] px-3 py-2 text-sm font-semibold text-[#5F5A50] transition hover:bg-[#F8F7F4]"
+          className="rounded-xl border border-[#F1E6F0] px-3 py-2 text-sm font-semibold text-[#5F5A50] transition hover:bg-[#FFFAF6]"
         >
           Actualiser
         </button>
@@ -100,7 +100,7 @@ export default function CourierOrders() {
           Chargement des commandes...
         </p>
       ) : !orders.some((o) => !['DELIVERED', 'CANCELLED'].includes(o.status)) ? (
-        <div className="rounded-2xl bg-[#F8F7F4] px-4 py-8 text-center">
+        <div className="rounded-2xl bg-[#FFFAF6] px-4 py-8 text-center">
           <p className="font-semibold text-[#454239]">
             Aucune commande pour le moment
           </p>
@@ -121,7 +121,7 @@ export default function CourierOrders() {
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h3 className="font-bold text-[#25241F]">
+                    <h3 className="font-bold text-[#24163F]">
                       {order.shopName}
                     </h3>
                     <p className="mt-1 text-xs text-[#89857D]">
@@ -142,8 +142,8 @@ export default function CourierOrders() {
                   </span>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-[#F8F7F4] p-3">
-                  <span className="min-w-0 truncate font-semibold text-[#25241F]">{order.studentName}</span>
+                <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-[#FFFAF6] p-3">
+                  <span className="min-w-0 truncate font-semibold text-[#24163F]">{order.studentName}</span>
                   <a href={`tel:${order.studentPhone}`} className="shrink-0 py-2 text-sm font-bold text-brand underline">
                     {order.studentPhone}
                   </a>
@@ -165,16 +165,16 @@ export default function CourierOrders() {
                   ))}
                 </div>
 
-                <div className="flex justify-between border-t border-dashed border-[#EAE7E0] pt-3">
+                <div className="flex justify-between border-t border-dashed border-[#F1E6F0] pt-3">
                   <span className="text-sm font-semibold text-[#454239]">
                     Total à encaisser
                   </span>
-                  <span className="font-bold text-[#25241F]">
+                  <span className="font-bold text-[#24163F]">
                     {formatPrice(order.total)}
                   </span>
                 </div>
 
-                <div className="mt-4 rounded-xl bg-[#F8F7F4] p-3 text-sm">
+                <div className="mt-4 rounded-xl bg-[#FFFAF6] p-3 text-sm">
                   <div className="flex justify-between gap-3">
                     <span className="text-[#89857D]">Paiement</span>
                     <span className="font-semibold text-[#454239]">
@@ -200,7 +200,7 @@ export default function CourierOrders() {
                     type="button"
                     disabled={processing === order.id}
                     onClick={() => handleConfirm(order.id)}
-                    className="mt-4 w-full rounded-xl bg-[#25241F] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#403D35] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 w-full rounded-xl bg-[#24163F] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#403D35] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {processing === order.id
                       ? 'Confirmation...'

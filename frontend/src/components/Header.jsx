@@ -11,14 +11,14 @@ export default function Header({ user, onLogout }) {
       <details className="relative">
         <summary
           aria-label="Mon compte"
-          className="grid size-11 cursor-pointer list-none place-items-center rounded-full bg-[#252421] text-sm font-bold text-white [&::-webkit-details-marker]:hidden"
+          className="grid size-11 cursor-pointer list-none place-items-center rounded-full bg-[#24163F] text-sm font-bold text-white [&::-webkit-details-marker]:hidden"
         >
           {user.firstName?.[0]?.toUpperCase() || '?'}
         </summary>
         <button
           type="button"
           onClick={onLogout}
-          className="absolute right-0 z-30 mt-2 whitespace-nowrap rounded-2xl border border-[#EAE7E0] bg-white px-4 py-3 text-sm font-semibold shadow-lg"
+          className="absolute right-0 z-30 mt-2 whitespace-nowrap rounded-2xl border border-[#F1E6F0] bg-white px-4 py-3 text-sm font-semibold shadow-lg"
         >
           Se déconnecter
         </button>

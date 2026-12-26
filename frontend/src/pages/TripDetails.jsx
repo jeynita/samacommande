@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createOrder, getProducts } from '../api'
 import { formatPrice } from '../lib/format'
 
@@ -101,7 +101,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
         ← Retour aux boutiques
       </button>
 
-      <section className="mb-7 rounded-3xl bg-[#292721] p-6 text-white">
+      <section className="mb-7 rounded-3xl bg-[#24163F] p-6 text-white">
         <p className="text-xs font-semibold uppercase tracking-widest text-[#E9AE88]">
           Boutique sélectionnée
         </p>
@@ -119,13 +119,13 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
       {loading ? (
         <p className="py-8 text-sm text-[#89857D]">Chargement des produits...</p>
       ) : products.length === 0 ? (
-        <div className="rounded-2xl border border-[#ECE8E0] bg-white p-6 text-sm text-[#89857D]">
+        <div className="rounded-2xl border border-[#F1E6F0] bg-white p-6 text-sm text-[#89857D]">
           Aucun produit disponible dans cette boutique pour le moment.
         </div>
       ) : (
         <div className="grid gap-3">
           {products.map((product) => (
-            <article key={product.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[#ECE8E0] bg-white p-4">
+            <article key={product.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[#F1E6F0] bg-white p-4">
               <div className="min-w-0">
                 <p className="font-semibold">{product.name}</p>
                 <p className="mt-1 text-sm text-[#89857D]">{formatPrice(product.price)}</p>
@@ -149,7 +149,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
       )}
 
       {items.length > 0 && (
-        <section className="mt-7 rounded-3xl border border-[#ECE8E0] bg-white p-5">
+        <section className="mt-7 rounded-3xl border border-[#F1E6F0] bg-white p-5">
           <h2 className="font-bold">Récapitulatif</h2>
           {items.map((product) => (
             <div key={product.id} className="mt-3 flex justify-between gap-3 text-sm">
@@ -170,7 +170,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
           <p className="mt-1 text-sm text-[#89857D]">Ces livreurs proposent de passer dans cette boutique.</p>
 
           {availableTrips.length === 0 ? (
-            <div className="mt-4 rounded-2xl border border-[#ECE8E0] bg-white p-5 text-sm text-[#89857D]">
+            <div className="mt-4 rounded-2xl border border-[#F1E6F0] bg-white p-5 text-sm text-[#89857D]">
               Aucun trajet disponible pour cette boutique actuellement.
             </div>
           ) : (
@@ -178,7 +178,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
               {availableTrips.map((trip) => (
                 <button key={trip.id} type="button" onClick={() => setSelectedTrip(trip)}
                   className={`rounded-2xl border p-4 text-left transition ${
-                    selectedTrip?.id === trip.id ? 'border-brand bg-[#FCEBDD]' : 'border-[#ECE8E0] bg-white'
+                    selectedTrip?.id === trip.id ? 'border-brand bg-[#FCEBDD]' : 'border-[#F1E6F0] bg-white'
                   }`}>
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-bold">{trip.courierFirstName}</span>
@@ -196,7 +196,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
       )}
 
       {selectedTrip && items.length > 0 && (
-        <section id="paiement" className="mt-5 rounded-3xl border border-[#ECE8E0] bg-white p-5">
+        <section id="paiement" className="mt-5 rounded-3xl border border-[#F1E6F0] bg-white p-5">
           <h2 className="mb-4 font-bold">Mode de paiement</h2>
           <div className="grid grid-cols-2 gap-3">
             {[
@@ -208,7 +208,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
                 className={`rounded-xl border p-4 font-bold transition ${
                   paymentProvider === method.value
                     ? 'border-brand bg-[#FCEBDD] text-[#A85E35]'
-                    : 'border-[#ECE8E0] bg-white'
+                    : 'border-[#F1E6F0] bg-white'
                 }`}>
                 {method.label}
                 {paymentProvider === method.value && <span className="ml-2">✓</span>}
@@ -252,7 +252,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
       {count > 0 && (
         <div className="fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto max-w-md">
           <button type="button" onClick={goToNextStep}
-            className="flex min-h-14 w-full items-center justify-between gap-3 rounded-full bg-[#252421] px-6 text-white shadow-xl shadow-black/20 active:scale-[0.99]">
+            className="flex min-h-14 w-full items-center justify-between gap-3 rounded-full bg-[#24163F] px-6 text-white shadow-xl shadow-black/20 active:scale-[0.99]">
             <span className="text-sm font-semibold">
               {count} article{count > 1 ? 's' : ''} · {formatPrice(subtotal + (selectedTrip?.deliveryFee || 0))}
             </span>

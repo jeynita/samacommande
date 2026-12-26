@@ -12,7 +12,8 @@ const statusLabels = {
 }
 
 export default function MyOrders({ refreshKey }) {
-  const [orders, setOrders] = useState([])
+  const [allOrders, setOrders] = useState([])
+  const orders = allOrders.filter((order) => !['DELIVERED', 'CANCELLED'].includes(order.status))
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -62,7 +63,7 @@ export default function MyOrders({ refreshKey }) {
           <p className="mt-2 text-sm text-[#89857D]">{error}</p>
         </div>
       ) : orders.length === 0 ? (
-        <div className="rounded-3xl border border-[#ECE8E0] bg-white px-6 py-12 text-center">
+        <div className="rounded-3xl border border-[#F1E6F0] bg-white px-6 py-12 text-center">
           <Icon name="bag" className="mx-auto size-10 text-brand" />
           <h2 className="mt-4 font-bold">Pas encore de commande</h2>
           <p className="mt-2 text-sm text-[#89857D]">
@@ -72,7 +73,7 @@ export default function MyOrders({ refreshKey }) {
       ) : (
         <div className="grid gap-4">
           {orders.map((order) => (
-            <article key={order.id} className="rounded-3xl border border-[#ECE8E0] bg-white p-5">
+            <article key={order.id} className="rounded-3xl border border-[#F1E6F0] bg-white p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs text-[#89857D]">Commande #{order.id}</p>
@@ -107,7 +108,7 @@ export default function MyOrders({ refreshKey }) {
               </p>
               {order.status === 'PENDING_PAYMENT' && (
                 <button type="button" onClick={() => cancel(order.id)}
-                  className="mt-4 w-full rounded-xl border border-[#EAE7E0] px-4 py-3 text-sm font-semibold text-red-700">
+                  className="mt-4 w-full rounded-xl border border-[#F1E6F0] px-4 py-3 text-sm font-semibold text-red-700">
                   Annuler la commande
                 </button>
               )}

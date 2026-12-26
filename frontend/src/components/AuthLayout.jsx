@@ -5,7 +5,7 @@ const TABS = [
 
 export default function AuthLayout({ mode, onChange, children }) {
   return (
-    <main className="min-h-dvh bg-[#F8F6F1] text-[#252421] lg:grid lg:grid-cols-2">
+    <main className="min-h-dvh bg-[#F8F6F1] text-[#24163F] lg:grid lg:grid-cols-2">
 
       <section className="flex min-h-[210px] flex-col justify-between bg-brand px-6 py-6 text-white sm:px-10 lg:min-h-dvh lg:px-16 lg:py-12">
 
@@ -49,7 +49,7 @@ export default function AuthLayout({ mode, onChange, children }) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#EAE7E0] bg-white p-4 shadow-sm sm:p-6">
+          <div className="rounded-2xl border border-[#F1E6F0] bg-white p-4 shadow-sm sm:p-6">
 
             <div className="mb-6 grid grid-cols-2 rounded-xl bg-[#F5F3EF] p-1">
               {TABS.map((tab) => (
@@ -59,8 +59,8 @@ export default function AuthLayout({ mode, onChange, children }) {
                   onClick={() => onChange(tab.id)}
                   className={`h-10 rounded-lg text-sm font-semibold transition ${
                     mode === tab.id
-                      ? 'bg-white text-[#252421] shadow-sm'
-                      : 'text-[#89857D] hover:text-[#252421]'
+                      ? 'bg-white text-[#24163F] shadow-sm'
+                      : 'text-[#89857D] hover:text-[#24163F]'
                   }`}
                 >
                   {tab.label}

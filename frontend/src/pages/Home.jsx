@@ -109,7 +109,7 @@ export default function Home({ user, onLogout }) {
   const firstName = user?.firstName || 'toi'
 
   return (
-    <div ref={ref} className="min-h-dvh bg-[#F8F7F4] pb-28 text-[#252421]">
+    <div ref={ref} className="min-h-dvh bg-[#FFFAF6] pb-28 text-[#24163F]">
       <Header user={user} onLogout={onLogout} />
 
       {selectedShop ? (
@@ -155,7 +155,7 @@ export default function Home({ user, onLogout }) {
                     <button
                       type="button"
                       onClick={() => setRefreshTrips((value) => value + 1)}
-                      className="mt-4 rounded-xl bg-[#292721] px-5 py-3 text-sm font-semibold text-white"
+                      className="mt-4 rounded-xl bg-[#24163F] px-5 py-3 text-sm font-semibold text-white"
                     >
                       Réessayer
                     </button>
@@ -177,7 +177,7 @@ export default function Home({ user, onLogout }) {
                     ))}
                   </div>
                 ) : (
-                  <div className="rounded-3xl border border-[#ECE8E0] bg-white px-5 py-10 text-center">
+                  <div className="rounded-3xl border border-[#F1E6F0] bg-white px-5 py-10 text-center">
                     <Icon name="bike" className="mx-auto size-9 text-brand" />
                     <h3 className="mt-3 font-bold">Aucun trajet pour le moment</h3>
                     <p className="mt-2 text-sm text-[#89857D]">
@@ -218,7 +218,7 @@ export default function Home({ user, onLogout }) {
                     ))}
                   </div>
                 ) : (
-                  <div className="rounded-3xl border border-[#ECE8E0] bg-white px-5 py-10 text-center">
+                  <div className="rounded-3xl border border-[#F1E6F0] bg-white px-5 py-10 text-center">
                     <Icon name="bag" className="mx-auto size-9 text-brand" />
                     <h3 className="mt-3 font-bold">Aucune boutique pour le moment</h3>
                     <p className="mt-2 text-sm text-[#89857D]">
@@ -238,7 +238,7 @@ export default function Home({ user, onLogout }) {
             />
           )}
 
-          <nav className="fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-full border border-[#EAE7E0] bg-white/90 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl">
+          <nav className="fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-full border border-[#F1E6F0] bg-white/90 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl">
             <div className="mx-auto flex max-w-lg items-center justify-around">
               <button
                 type="button"
