@@ -129,13 +129,13 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated,
 
       <div className="mb-5">
         <h2 className="text-xl font-bold">Les produits</h2>
-        <p className="mt-1 text-sm text-[#89857D]">Choisis les quantités souhaitées.</p>
+        <p className="mt-1 text-sm text-[#6F6682]">Choisis les quantités souhaitées.</p>
       </div>
 
       {loading ? (
-        <p className="py-8 text-sm text-[#89857D]">Chargement des produits...</p>
+        <p className="py-8 text-sm text-[#6F6682]">Chargement des produits...</p>
       ) : products.length === 0 ? (
-        <div className="rounded-2xl border border-[#F1E6F0] bg-white p-6 text-sm text-[#89857D]">
+        <div className="rounded-2xl border border-[#F1E6F0] bg-white p-6 text-sm text-[#6F6682]">
           Aucun produit disponible dans cette boutique pour le moment.
         </div>
       ) : (
@@ -145,7 +145,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated,
               <ProductPhoto id={product.id} name={product.name} />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{product.name}</p>
-                <p className="mt-1 text-sm text-[#89857D]">{formatPrice(product.price)}</p>
+                <p className="mt-1 text-sm text-[#6F6682]">{formatPrice(product.price)}</p>
               </div>
               <div className="flex shrink-0 items-center gap-3">
                 <button type="button" onClick={() => setQuantities((old) => ({
@@ -170,7 +170,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated,
           <h2 className="font-bold">Récapitulatif</h2>
           {items.map((product) => (
             <div key={product.id} className="mt-3 flex justify-between gap-3 text-sm">
-              <span className="text-[#77746E]">{product.name} × {quantities[product.id]}</span>
+              <span className="text-[#6F6682]">{product.name} × {quantities[product.id]}</span>
               <span className="font-semibold">{formatPrice(product.price * quantities[product.id])}</span>
             </div>
           ))}
@@ -184,10 +184,10 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated,
       {items.length > 0 && (
         <section id="trajets" className="mt-7">
           <h2 className="text-xl font-bold">Choisis ton trajet</h2>
-          <p className="mt-1 text-sm text-[#89857D]">Ces livreurs proposent de passer dans cette boutique.</p>
+          <p className="mt-1 text-sm text-[#6F6682]">Ces livreurs proposent de passer dans cette boutique.</p>
 
           {availableTrips.length === 0 ? (
-            <div className="mt-4 rounded-2xl border border-[#F1E6F0] bg-white p-5 text-sm text-[#89857D]">
+            <div className="mt-4 rounded-2xl border border-[#F1E6F0] bg-white p-5 text-sm text-[#6F6682]">
               Aucun trajet disponible pour cette boutique actuellement.
             </div>
           ) : (
@@ -201,7 +201,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated,
                     <span className="font-bold">{trip.courierFirstName}</span>
                     <span className="text-sm font-semibold text-[#A85E35]">{formatPrice(trip.deliveryFee)}</span>
                   </div>
-                  <p className="mt-1 text-xs text-[#89857D]">Pavillon {trip.pavilion} · Chambre {trip.roomNumber}</p>
+                  <p className="mt-1 text-xs text-[#6F6682]">Pavillon {trip.pavilion} · Chambre {trip.roomNumber}</p>
                   {selectedTrip?.id === trip.id && (
                     <p className="mt-2 text-xs font-bold text-[#A85E35]">✓ Trajet sélectionné</p>
                   )}
@@ -233,10 +233,10 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated,
             ))}
           </div>
 
-          <div className="mt-6 flex justify-between text-sm text-[#77746E]">
+          <div className="mt-6 flex justify-between text-sm text-[#6F6682]">
             <span>Sous-total</span><span>{formatPrice(subtotal)}</span>
           </div>
-          <div className="mt-2 flex justify-between text-sm text-[#77746E]">
+          <div className="mt-2 flex justify-between text-sm text-[#6F6682]">
             <span>Livraison</span><span>{formatPrice(selectedTrip.deliveryFee)}</span>
           </div>
           <div className="mt-4 flex justify-between border-t border-[#F0EEE9] pt-4 font-bold">

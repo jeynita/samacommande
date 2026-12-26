@@ -26,13 +26,13 @@ export default function TripCard({ trip, onOrder }) {
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="text-lg font-bold">{trip.courierFirstName}</h3>
-          <p className={`text-sm font-semibold ${urgent ? 'text-[#B4470F]' : 'text-[#77746E]'}`}>
+          <p className={`text-sm font-semibold ${urgent ? 'text-[#B4470F]' : 'text-[#6F6682]'}`}>
             {closed ? 'Commandes ferm\u00e9es' : closingLabel(trip.closesAt, left)}
           </p>
         </div>
         <div className="shrink-0 text-right">
           <p className="text-lg font-bold">{formatPrice(trip.deliveryFee)}</p>
-          <p className="text-xs text-[#77746E]">livraison</p>
+          <p className="text-xs text-[#6F6682]">livraison</p>
         </div>
       </div>
 

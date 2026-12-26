@@ -42,7 +42,7 @@ export default function AuthLayout({ mode, onChange, children }) {
               {mode === 'login' ? 'Connexion' : 'Créer un compte'}
             </h2>
 
-            <p className="mt-2 text-sm text-[#77746E]">
+            <p className="mt-2 text-sm text-[#6F6682]">
               {mode === 'login'
                 ? 'Entre tes informations pour continuer.'
                 : 'Quelques informations et tu pourras commencer.'}
@@ -60,7 +60,7 @@ export default function AuthLayout({ mode, onChange, children }) {
                   className={`h-10 rounded-lg text-sm font-semibold transition ${
                     mode === tab.id
                       ? 'bg-white text-[#24163F] shadow-sm'
-                      : 'text-[#89857D] hover:text-[#24163F]'
+                      : 'text-[#6F6682] hover:text-[#24163F]'
                   }`}
                 >
                   {tab.label}
@@ -71,7 +71,7 @@ export default function AuthLayout({ mode, onChange, children }) {
             {children}
           </div>
 
-          <p className="mt-6 text-center text-xs text-[#99958D]">
+          <p className="mt-6 text-center text-xs text-[#6F6682]">
             SamaCommande
           </p>
         </div>

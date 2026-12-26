@@ -55,19 +55,19 @@ export default function MyOrders({ refreshKey }) {
       </div>
 
       {loading ? (
-        <div className="animate-pulse rounded-3xl bg-white p-8 text-sm text-[#89857D]">
+        <div className="animate-pulse rounded-3xl bg-white p-8 text-sm text-[#6F6682]">
           Chargement de tes commandes...
         </div>
       ) : error ? (
         <div className="rounded-3xl border border-[#F0D9CF] bg-white p-6 text-center">
           <p className="font-semibold">Impossible de charger tes commandes.</p>
-          <p className="mt-2 text-sm text-[#89857D]">{error}</p>
+          <p className="mt-2 text-sm text-[#6F6682]">{error}</p>
         </div>
       ) : orders.length === 0 ? (
         <div className="rounded-3xl border border-[#F1E6F0] bg-white px-6 py-12 text-center">
           <Icon name="bag" className="mx-auto size-10 text-brand" />
           <h2 className="mt-4 font-bold">Pas encore de commande</h2>
-          <p className="mt-2 text-sm text-[#89857D]">
+          <p className="mt-2 text-sm text-[#6F6682]">
             Tes prochaines commandes apparaîtront ici.
           </p>
         </div>
@@ -77,7 +77,7 @@ export default function MyOrders({ refreshKey }) {
             <article key={order.id} className="rounded-3xl border border-[#F1E6F0] bg-white p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs text-[#89857D]">Commande #{order.id}</p>
+                  <p className="text-xs text-[#6F6682]">Commande #{order.id}</p>
                   <h2 className="mt-1 font-bold">{order.shopName}</h2>
                 </div>
                 <span className="rounded-full bg-[#F8EFE7] px-3 py-1.5 text-xs font-semibold text-[#A9663F]">
@@ -96,7 +96,7 @@ export default function MyOrders({ refreshKey }) {
                 ))}
               </div>
 
-              <div className="flex justify-between text-sm text-[#89857D]">
+              <div className="flex justify-between text-sm text-[#6F6682]">
                 <span>Livraison</span>
                 <span>{formatPrice(order.deliveryFee)}</span>
               </div>
@@ -104,7 +104,7 @@ export default function MyOrders({ refreshKey }) {
                 <span>Total</span>
                 <span className="text-[#C16D3D]">{formatPrice(order.total)}</span>
               </div>
-              <p className="mt-3 text-xs text-[#89857D]">
+              <p className="mt-3 text-xs text-[#6F6682]">
                 Livreur : {order.courierFirstName || 'À confirmer'} · Chambre {order.deliveryRoom}{order.deliveryPavilion}
               </p>
               <OrderSteps status={order.status} />

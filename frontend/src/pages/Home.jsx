@@ -141,7 +141,7 @@ export default function Home({ user, onLogout }) {
               {user?.admin && <AdminPhotos />}
 
               <section className="js-home-hero mb-6">
-                <p className="text-sm text-[#77746E]">Bonjour {firstName}</p>
+                <p className="text-sm text-[#6F6682]">Bonjour {firstName}</p>
                 <h1 className="text-2xl font-bold tracking-tight">
                   {'Qu\u2019est-ce qu\u2019on te livre ?'}
                 </h1>
@@ -201,7 +201,7 @@ export default function Home({ user, onLogout }) {
                   <div className="rounded-3xl border border-[#F1E6F0] bg-white px-5 py-10 text-center">
                     <Icon name="bike" className="mx-auto size-9 text-brand" />
                     <h3 className="mt-3 font-bold">Aucun trajet pour le moment</h3>
-                    <p className="mt-2 text-sm text-[#89857D]">
+                    <p className="mt-2 text-sm text-[#6F6682]">
                       Les prochains trajets publiés apparaîtront ici.
                     </p>
                   </div>
@@ -247,7 +247,7 @@ export default function Home({ user, onLogout }) {
                   <div className="rounded-3xl border border-[#F1E6F0] bg-white px-5 py-10 text-center">
                     <Icon name="bag" className="mx-auto size-9 text-brand" />
                     <h3 className="mt-3 font-bold">Aucune boutique pour le moment</h3>
-                    <p className="mt-2 text-sm text-[#89857D]">
+                    <p className="mt-2 text-sm text-[#6F6682]">
                       Les boutiques disponibles apparaîtront ici.
                     </p>
                   </div>
@@ -274,7 +274,7 @@ export default function Home({ user, onLogout }) {
                   setActiveTab('trips')
                 }}
                 className={`flex min-h-12 min-w-24 flex-col items-center gap-0.5 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                  activeTab === 'trips' ? 'bg-brand/10 text-brand' : 'text-[#77746E]'
+                  activeTab === 'trips' ? 'bg-brand/10 text-brand' : 'text-[#6F6682]'
                 }`}
               >
                 <Icon name="home" />
@@ -288,7 +288,7 @@ export default function Home({ user, onLogout }) {
                   setActiveTab('orders')
                 }}
                 className={`flex min-h-12 min-w-24 flex-col items-center gap-0.5 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                  activeTab === 'orders' ? 'bg-brand/10 text-brand' : 'text-[#77746E]'
+                  activeTab === 'orders' ? 'bg-brand/10 text-brand' : 'text-[#6F6682]'
                 }`}
               >
                 <Icon name="list" />
@@ -303,7 +303,7 @@ export default function Home({ user, onLogout }) {
                     setActiveTab('courier')
                   }}
                   className={`flex min-h-12 min-w-24 flex-col items-center gap-0.5 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                    activeTab === 'courier' ? 'bg-brand/10 text-brand' : 'text-[#77746E]'
+                    activeTab === 'courier' ? 'bg-brand/10 text-brand' : 'text-[#6F6682]'
                   }`}
                 >
                   <Icon name="bike" />
