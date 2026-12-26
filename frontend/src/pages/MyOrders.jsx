@@ -1,3 +1,4 @@
+import OrderSteps from '../components/OrderSteps'
 import { useEffect, useState } from 'react'
 import { cancelOrder, getMyOrders } from '../api'
 import Icon from '../components/Icon'
@@ -106,6 +107,13 @@ export default function MyOrders({ refreshKey }) {
               <p className="mt-3 text-xs text-[#89857D]">
                 Livreur : {order.courierFirstName || 'À confirmer'} · Chambre {order.deliveryRoom}{order.deliveryPavilion}
               </p>
+              <OrderSteps status={order.status} />
+              {order.status === 'PENDING_PAYMENT' && (
+                <p className="mt-4 rounded-2xl bg-[#F6F4FA] p-4 text-sm">
+                  {order.paymentProvider === 'WAVE' ? 'Wave' : 'Orange Money'} :{' '}
+                  <strong className="select-all text-lg">{order.paymentNumber || 'voir avec le livreur'}</strong>
+                </p>
+              )}
               {order.status === 'PENDING_PAYMENT' && (
                 <button type="button" onClick={() => cancel(order.id)}
                   className="mt-4 w-full rounded-xl border border-[#F1E6F0] px-4 py-3 text-sm font-semibold text-red-700">
