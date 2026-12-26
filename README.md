@@ -43,18 +43,18 @@ Prérequis : Java 25, Node.js 22, PostgreSQL.
 
 Backend :
 
-~~~
+```
 cd backend
 ./mvnw spring-boot:run
-~~~
+```
 
 Frontend :
 
-~~~
+```
 cd frontend
 npm install
 npm run dev
-~~~
+```
 
 Puis ouvrir http://localhost:5173.
 
