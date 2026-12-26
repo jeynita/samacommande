@@ -38,13 +38,6 @@ public class CourierService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
 
-        if (request.defaultFee() != 150 && request.defaultFee() != 200) {
-            throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Les frais doivent être de 150 ou 200 FCFA."
-            );
-        }
-
         CourierProfile existing = profiles.findByUserId(userId).orElse(null);
 
         if (existing != null) {

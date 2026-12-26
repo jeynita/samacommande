@@ -14,7 +14,7 @@ public record CourierApplicationRequest(
     String orangeMoneyNumber,
 
     @NotNull
-    @Min(150)
-    @Max(200)
+    @Min(0)
+    @Max(1000)
     Integer defaultFee
 ) {}

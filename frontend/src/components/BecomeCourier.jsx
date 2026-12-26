@@ -86,6 +86,10 @@ export default function BecomeCourier() {
             </button>
           ))}
         </div>
+        <input type="number" inputMode="numeric" min="0" max="1000" step="25" required
+          value={fee} aria-label="Frais de livraison en francs" placeholder="Autre montant (F)"
+          onChange={(e) => setFee(e.target.value === '' ? '' : Number(e.target.value))}
+          className="mt-2 w-full rounded-2xl bg-[#F6F4FA] p-4 text-base font-bold" />
       </div>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <button type="submit" disabled={sending}
