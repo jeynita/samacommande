@@ -137,8 +137,6 @@ export default function Home({ user, onLogout }) {
 
               <PendingPayment onOpen={() => setActiveTab('orders')} />
 
-              {user?.admin && <AdminCouriers />}
-              {user?.admin && <AdminPhotos />}
 
               <section className="js-home-hero mb-6">
                 <p className="text-sm text-[#6F6682]">Bonjour {firstName}</p>
@@ -257,6 +255,11 @@ export default function Home({ user, onLogout }) {
               
               {!user?.courier && !user?.admin && <BecomeCourier />}
             </main>
+          ) : activeTab === 'admin' ? (
+            <main className="mx-auto max-w-3xl px-4 pt-5">
+              <AdminCouriers />
+              <AdminPhotos />
+            </main>
           ) : activeTab === 'orders' ? (
             <MyOrders refreshKey={refreshOrders} />
           ) : (
@@ -308,6 +311,18 @@ export default function Home({ user, onLogout }) {
                 >
                   <Icon name="bike" />
                   Livreur
+                </button>
+              )}
+              {user?.admin && (
+                <button
+                  type="button"
+                  onClick={() => { setSelectedShop(null); setActiveTab('admin') }}
+                  className={`flex min-h-12 min-w-24 flex-col items-center gap-0.5 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                    activeTab === 'admin' ? 'bg-brand/10 text-brand' : ''
+                  }`}
+                >
+                  <Icon name="list" />
+                  Admin
                 </button>
               )}
             </div>

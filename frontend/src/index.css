@@ -56,3 +56,7 @@ button.bg-brand { border-radius: 16px; }
   html { scroll-behavior: auto; }
   button { transition: none; }
 }
+/* nav-responsive : les onglets tiennent sur petit ecran */
+#root nav { left: 12px; right: 12px; width: auto; max-width: 28rem; margin-inline: auto; transform: none; translate: none; padding-inline: 6px; }
+#root nav > div { display: flex; width: 100%; gap: 4px; }
+#root nav button { flex: 1 1 0; min-width: 0; padding-inline: 4px; }
