@@ -1,5 +1,10 @@
 package sn.samacommande.samacommande.push;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import org.slf4j.Logger;
@@ -40,6 +45,26 @@ public class PushService {
             @Override
             public void afterCommit() {
                 CompletableFuture.runAsync(() -> send(userId, message));
+            }
+        });
+    }
+
+    public void notifyNewTrip(Long courierId, String name, List<String> shops, Instant closesAt) {
+        if (publicKey().isEmpty()) {
+            return;
+        }
+        ZoneId dakar = ZoneId.of("Africa/Dakar");
+        var closing = closesAt.atZone(dakar);
+        String pattern = closing.toLocalDate().equals(LocalDate.now(dakar)) ? "HH:mm" : "dd/MM HH:mm";
+        String message = (name + " part : " + String.join(", ", shops) + ". Fin des commandes : "
+                + closing.format(DateTimeFormatter.ofPattern(pattern))).replaceAll("[\"\\\\\\p{Cntrl}]", " ");
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                CompletableFuture.runAsync(() -> jdbc.queryForList(
+                        "SELECT a.user_id FROM trip_alerts a JOIN users u ON u.id = a.user_id "
+                                + "WHERE a.user_id <> ? AND NOT u.is_suspended", Long.class, courierId)
+                        .forEach(id -> send(id, message)));
             }
         });
     }

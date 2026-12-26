@@ -1,3 +1,4 @@
+import TripAlerts from './TripAlerts'
 export default function Header({ user, onLogout, onBecomeCourier }) {
   const item = 'block min-h-12 w-full whitespace-nowrap rounded-xl px-4 text-left text-sm font-semibold'
 
@@ -22,6 +23,7 @@ export default function Header({ user, onLogout, onBecomeCourier }) {
               Devenir livreur
             </button>
           )}
+          <TripAlerts />
           <button type="button" onClick={onLogout} className={item}>{'Se d\u00e9connecter'}</button>
         </div>
       </details>

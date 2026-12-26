@@ -143,3 +143,6 @@ export const saveProduct = (shopId, { id, name, price, available }) =>
 export const getPushKey = () => request('/api/push/key')
 export const savePushSubscription = (data) =>
   request('/api/push/subscriptions', { method: 'POST', data })
+
+export const getTripAlerts = () => request('/api/push/trip-alerts')
+export const setTripAlerts = (on) => request('/api/push/trip-alerts', { method: on ? 'POST' : 'DELETE' })

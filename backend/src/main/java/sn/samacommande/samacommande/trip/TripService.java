@@ -24,13 +24,16 @@ public class TripService {
     private final CourierProfileRepository profiles;
     private final ShopRepository shops;
     private final UserRepository users;
+    private final sn.samacommande.samacommande.push.PushService push;
 
     public TripService(TripRepository trips, CourierProfileRepository profiles,
-                       ShopRepository shops, UserRepository users) {
+                       ShopRepository shops, UserRepository users,
+                       sn.samacommande.samacommande.push.PushService push) {
         this.trips = trips;
         this.profiles = profiles;
         this.shops = shops;
         this.users = users;
+        this.push = push;
     }
 
     @Transactional(readOnly = true)
@@ -88,7 +91,10 @@ public class TripService {
             request.maxOrders(), new LinkedHashSet<>(selectedShops)
         );
 
-        return TripResponse.from(trips.save(trip));
+        Trip saved = trips.save(trip);
+        push.notifyNewTrip(userId, user.getFirstName(),
+                selectedShops.stream().map(Shop::getName).toList(), request.closesAt());
+        return TripResponse.from(saved);
     }
 
     @Transactional

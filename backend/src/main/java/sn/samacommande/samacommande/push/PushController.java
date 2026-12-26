@@ -43,6 +43,26 @@ public class PushController {
                 endpoint, Long.valueOf(jwt.getSubject()), p256dh, auth);
     }
 
+    @GetMapping("/trip-alerts")
+    public Map<String, Boolean> tripAlerts(@AuthenticationPrincipal Jwt jwt) {
+        Integer n = jdbc.queryForObject("SELECT count(*) FROM trip_alerts WHERE user_id = ?",
+                Integer.class, Long.valueOf(jwt.getSubject()));
+        return Map.of("enabled", n != null && n > 0);
+    }
+
+    @PostMapping("/trip-alerts")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void enableTripAlerts(@AuthenticationPrincipal Jwt jwt) {
+        jdbc.update("INSERT INTO trip_alerts (user_id) VALUES (?) ON CONFLICT DO NOTHING",
+                Long.valueOf(jwt.getSubject()));
+    }
+
+    @DeleteMapping("/trip-alerts")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void disableTripAlerts(@AuthenticationPrincipal Jwt jwt) {
+        jdbc.update("DELETE FROM trip_alerts WHERE user_id = ?", Long.valueOf(jwt.getSubject()));
+    }
+
     /** Seuls les services de notification connus : le serveur n'appelle pas une adresse quelconque. */
     private boolean allowed(String endpoint) {
         try {
