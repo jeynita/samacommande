@@ -21,3 +21,5 @@ build/
 .vscode/
 *.iml
 Thumbs.db
+*.ps1
+*.zip
