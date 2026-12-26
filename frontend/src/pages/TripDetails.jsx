@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createOrder, getProducts } from '../api'
 import { formatPrice } from '../lib/format'
 
-export default function TripDetails({ shop, trips, user, onBack, onOrderCreated }) {
+export default function TripDetails({ shop, trips, user, onBack, onOrderCreated, initialTripId }) {
   const [products, setProducts] = useState([])
   const [quantities, setQuantities] = useState({})
   const [selectedTrip, setSelectedTrip] = useState(null)
@@ -19,7 +19,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated 
     setLoading(true)
     setError('')
     setQuantities({})
-    setSelectedTrip(null)
+    setSelectedTrip(trips.find((trip) => trip.id === initialTripId) || null)
 
     getProducts(shop.id)
       .then((data) => {

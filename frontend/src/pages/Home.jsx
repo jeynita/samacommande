@@ -5,6 +5,7 @@ import { getShops, getTrips } from '../api'
 import Icon from '../components/Icon'
 import Header from '../components/Header'
 import TripCard from '../components/TripCard'
+import PendingPayment from '../components/PendingPayment'
 import ShopCard from '../components/ShopCard'
 import CourierShortcut from '../components/CourierShortcut'
 import TripDetails from './TripDetails'
@@ -16,6 +17,7 @@ export default function Home({ user, onLogout }) {
   const [allTrips, setTrips] = useState([])
   const trips = allTrips.filter((trip) => trip.courierId !== user?.id)
   const [selectedShop, setSelectedShop] = useState(null)
+  const [chosenTrip, setChosenTrip] = useState(null)
   const [activeTab, setActiveTab] = useState('trips')
   const [refreshOrders, setRefreshOrders] = useState(0)
   const [refreshTrips, setRefreshTrips] = useState(0)
@@ -102,6 +104,7 @@ export default function Home({ user, onLogout }) {
   useEffect(() => { window.scrollTo(0, 0) }, [activeTab, selectedShop])
 
   function returnToHome() {
+    setChosenTrip(null)
     setSelectedShop(null)
     setRefreshOrders((value) => value + 1)
   }
@@ -118,6 +121,7 @@ export default function Home({ user, onLogout }) {
           trips={trips}
           user={user}
           onBack={returnToHome}
+          initialTripId={chosenTrip?.id}
           onOrderCreated={() => setRefreshOrders((value) => value + 1)}
         />
       ) : (
@@ -126,6 +130,8 @@ export default function Home({ user, onLogout }) {
             <main className="mx-auto max-w-6xl px-4 pb-8 pt-5 sm:px-8 lg:px-10">
 
               {user?.courier && <CourierShortcut onOpen={() => setActiveTab('courier')} />}
+
+              <PendingPayment onOpen={() => setActiveTab('orders')} />
 
               <section className="js-home-hero mb-6">
                 <p className="text-sm text-[#77746E]">Bonjour {firstName}</p>
@@ -167,10 +173,10 @@ export default function Home({ user, onLogout }) {
                         <TripCard
                           trip={trip}
                           onOrder={() => {
-                            const firstShop = shops.find(
-                              (shop) => trip.shops?.includes(shop.name)
-                            )
-                            if (firstShop) setSelectedShop(firstShop)
+                            setChosenTrip(trip)
+                            const served = shops.filter((s) => trip.shops?.includes(s.name))
+                            if (served.length === 1) setSelectedShop(served[0])
+                            else document.getElementById('shops')?.scrollIntoView({ behavior: 'smooth' })
                           }}
                         />
                       </div>
@@ -191,8 +197,13 @@ export default function Home({ user, onLogout }) {
                 <div className="mb-5 flex items-end justify-between gap-3">
                   <div>
                     <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                      Boutiques
+                      {chosenTrip ? 'Choisis une boutique' : 'Boutiques'}
                     </h2>
+                    {chosenTrip && (
+                      <button type="button" onClick={() => setChosenTrip(null)} className="py-2 text-sm font-semibold text-brand underline">
+                        Voir toutes
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -208,7 +219,7 @@ export default function Home({ user, onLogout }) {
                   </div>
                 ) : shops.length > 0 ? (
                   <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 py-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-4">
-                    {shops.map((shop) => (
+                    {shops.filter((shop) => !chosenTrip || chosenTrip.shops?.includes(shop.name)).map((shop) => (
                       <ShopCard
                         key={shop.id}
                         shop={shop}
