@@ -1,22 +1,24 @@
+import { useState } from 'react'
+
 export default function ShopCard({ shop, openTrips, onSelect }) {
+  const [noPhoto, setNoPhoto] = useState(false)
+  const open = openTrips > 0
   const info = openTrips === null
     ? 'Voir les produits'
-    : openTrips > 0
-      ? `${openTrips} trajet${openTrips > 1 ? 's' : ''} ouvert${openTrips > 1 ? 's' : ''}`
-      : 'Aucun trajet'
+    : open ? `${openTrips} trajet${openTrips > 1 ? 's' : ''} ouvert${openTrips > 1 ? 's' : ''}` : 'Aucun trajet'
 
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className="js-shop-card w-44 shrink-0 snap-start rounded-3xl border border-[#F1E6F0] bg-white p-4 text-left shadow-sm transition hover:border-brand/50 focus-visible:outline-2 focus-visible:outline-brand active:scale-[0.98] motion-reduce:transition-none sm:w-auto"
-    >
-      <span aria-hidden="true" className="grid h-20 place-items-center rounded-2xl bg-brand/10 text-3xl font-extrabold text-brand">
-        {shop.name.charAt(0).toUpperCase()}
+    <button type="button" onClick={onSelect}
+      className="js-shop-card w-60 shrink-0 snap-start overflow-hidden rounded-[28px] bg-white p-2 text-left shadow-lg shadow-[#24163F]/10 sm:w-auto">
+      <span className="grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-[22px] bg-brand/10 text-5xl font-extrabold text-brand">
+        {noPhoto ? shop.name.charAt(0).toUpperCase() : (
+          <img src={`/api/photos/shop/${shop.id}`} alt="" loading="lazy"
+            onError={() => setNoPhoto(true)} className="h-full w-full object-cover" />
+        )}
       </span>
-      <span className="mt-3 block truncate text-base font-bold">{shop.name}</span>
-      <span className={`block text-sm ${openTrips > 0 ? 'font-semibold text-[#3F6B43]' : 'text-[#77746E]'}`}>
-        {info}
+      <span className="block px-2 pb-2 pt-3">
+        <span className="block truncate text-lg font-bold">{shop.name}</span>
+        <span className={`block text-sm ${open ? 'font-semibold text-[#2F6B3D]' : 'text-[#6F6682]'}`}>{info}</span>
       </span>
     </button>
   )

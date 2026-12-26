@@ -97,3 +97,12 @@ export const getPaymentMethods = (id) => request(`/api/courier/${id}/payment-met
 export const getPendingCouriers = () => request('/api/admin/couriers/pending')
 export const reviewCourier = (userId, action) =>
   request(`/api/admin/couriers/${userId}/${action}`, { method: 'POST' })
+
+export async function uploadPhoto(kind, id, blob) {
+  const res = await fetch(`/api/admin/photos/${kind}/${id}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'image/jpeg', Authorization: `Bearer ${getToken()}` },
+    body: blob,
+  })
+  if (!res.ok) throw new Error('Envoi refus\u00e9.')
+}

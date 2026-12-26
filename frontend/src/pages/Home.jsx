@@ -1,3 +1,4 @@
+import AdminPhotos from '../components/AdminPhotos'
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
@@ -137,6 +138,7 @@ export default function Home({ user, onLogout }) {
               <PendingPayment onOpen={() => setActiveTab('orders')} />
 
               {user?.admin && <AdminCouriers />}
+              {user?.admin && <AdminPhotos />}
 
               <section className="js-home-hero mb-6">
                 <p className="text-sm text-[#77746E]">Bonjour {firstName}</p>
