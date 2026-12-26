@@ -15,6 +15,7 @@ import sn.samacommande.samacommande.courier.CourierPaymentAccountRepository;
 import sn.samacommande.samacommande.courier.PaymentProvider;
 import sn.samacommande.samacommande.product.Product;
 import sn.samacommande.samacommande.product.ProductRepository;
+import sn.samacommande.samacommande.push.PushService;
 import sn.samacommande.samacommande.shop.Shop;
 import sn.samacommande.samacommande.trip.Trip;
 import sn.samacommande.samacommande.trip.TripRepository;
@@ -31,12 +32,16 @@ public class OrderService {
     private final UserRepository users;
     private final CourierPaymentAccountRepository paymentAccounts;
 
+    private final PushService push;
+
     public OrderService(
+            PushService push,
             OrderRepository orders,
             TripRepository trips,
             ProductRepository products,
             UserRepository users,
             CourierPaymentAccountRepository paymentAccounts) {
+        this.push = push;
         this.orders = orders;
         this.trips = trips;
         this.products = products;
@@ -175,7 +180,9 @@ public class OrderService {
             ));
         }
 
-        return OrderResponse.from(orders.save(order));
+        Order saved = orders.save(order);
+        push.notifyAfterCommit(trip.getCourier().getUserId(), "Nouvelle commande #" + saved.getId());
+        return OrderResponse.from(saved);
     }
 
     @Transactional(readOnly = true)
@@ -212,6 +219,8 @@ public class OrderService {
         }
 
         order.confirmPayment();
+        push.notifyAfterCommit(order.getStudent().getId(),
+            "Paiement confirmé pour ta commande #" + order.getId());
 
         return OrderResponse.from(order);
     }
@@ -243,6 +252,8 @@ public class OrderService {
             require(order, OrderStatus.PAID, "La commande doit d'abord etre payee.");
         }
         order.markDelivered();
+        push.notifyAfterCommit(order.getStudent().getId(),
+            "Ta commande #" + order.getId() + " est livrée");
         return OrderResponse.from(order);
     }
 

@@ -1,3 +1,5 @@
+import { unsubscribe } from './push'
+
 const MESSAGES = {
   400: 'Champs invalides.',
   401: 'Session expirée. Reconnecte-toi.',
@@ -60,7 +62,10 @@ async function authenticate(url, data) {
 export const register = (data) => authenticate('/api/auth/register', data)
 export const login = (data) => authenticate('/api/auth/login', data)
 export const me = () => request('/api/auth/me')
-export const logout = () => setToken(null)
+export const logout = () => {
+  setToken(null)
+  unsubscribe()
+}
 
 export const getShops = () => request('/api/shops')
 export const getProducts = (shopId) => request(`/api/shops/${shopId}/products`)
@@ -134,3 +139,7 @@ export const saveShop = ({ id, ...data }) =>
 export const saveProduct = (shopId, { id, name, price, available }) =>
   request(id ? `/api/admin/products/${id}` : `/api/admin/shops/${shopId}/products`,
     { method: id ? 'PUT' : 'POST', data: { name, price, available } })
+
+export const getPushKey = () => request('/api/push/key')
+export const savePushSubscription = (data) =>
+  request('/api/push/subscriptions', { method: 'POST', data })

@@ -6,6 +6,7 @@ import { useGSAP } from '@gsap/react'
 import { getShops, getTrips } from '../api'
 import Icon from '../components/Icon'
 import Header from '../components/Header'
+import NotifButton from '../components/NotifButton'
 import TripCard from '../components/TripCard'
 import AdminCouriers from '../components/AdminCouriers'
 import BecomeCourier from '../components/BecomeCourier'
@@ -120,6 +121,7 @@ export default function Home({ user, onLogout }) {
   return (
     <div ref={ref} className="min-h-dvh bg-[#FFFAF6] pb-28 text-[#24163F]">
       <Header user={user} onLogout={onLogout} />
+      <NotifButton />
 
       {selectedShop ? (
         <TripDetails
