@@ -63,6 +63,3 @@ Pour créer un administrateur, inscrire un compte puis mettre `is_admin` à `tru
 
 En développement. Pas encore en ligne.
 
-## Autrice
-
-Dieynaba Balde, École Supérieure Polytechnique (UCAD), Dakar.
