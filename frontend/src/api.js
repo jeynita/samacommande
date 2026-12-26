@@ -125,3 +125,12 @@ export async function getFeedback() {
   if (!res.ok) throw new Error('Lecture impossible.')
   return res.json()
 }
+
+export const getCatalog = () => request('/api/admin/catalog')
+
+export const saveShop = ({ id, ...data }) =>
+  request(id ? `/api/admin/shops/${id}` : '/api/admin/shops', { method: id ? 'PUT' : 'POST', data })
+
+export const saveProduct = (shopId, { id, name, price, available }) =>
+  request(id ? `/api/admin/products/${id}` : `/api/admin/shops/${shopId}/products`,
+    { method: id ? 'PUT' : 'POST', data: { name, price, available } })
