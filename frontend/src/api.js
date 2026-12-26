@@ -108,3 +108,20 @@ export async function uploadPhoto(kind, id, blob) {
 }
 
 export const closeTrip = (id) => request(`/api/trips/${id}/close`, { method: 'POST' })
+
+export async function sendFeedback(message) {
+  const res = await fetch('/api/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
+    body: JSON.stringify({ message }),
+  })
+  if (!res.ok) throw new Error('Envoi impossible.')
+}
+
+export async function getFeedback() {
+  const res = await fetch('/api/admin/feedback', {
+    headers: { Authorization: `Bearer ${getToken()}` },
+  })
+  if (!res.ok) throw new Error('Lecture impossible.')
+  return res.json()
+}

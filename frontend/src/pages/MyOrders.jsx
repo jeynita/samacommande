@@ -1,3 +1,4 @@
+import FeedbackForm from '../components/FeedbackForm'
 import OrderSteps from '../components/OrderSteps'
 import { useEffect, useState } from 'react'
 import { cancelOrder, getMyOrders } from '../api'
@@ -108,6 +109,12 @@ export default function MyOrders({ refreshKey }) {
                 Livreur : {order.courierFirstName || 'À confirmer'} · Chambre {order.deliveryRoom}{order.deliveryPavilion}
               </p>
               <OrderSteps status={order.status} />
+              {['PAID', 'DELIVERING'].includes(order.status) && order.paymentNumber && (
+                <a href={`tel:${order.paymentNumber.replace(/\s/g, '')}`}
+                  className="mt-4 block w-full rounded-2xl border border-[#EAE7E0] py-3 text-center text-sm font-bold">
+                  Appeler le livreur
+                </a>
+              )}
               {order.status === 'PENDING_PAYMENT' && (
                 <p className="mt-4 rounded-2xl bg-[#F6F4FA] p-4 text-sm">
                   {order.paymentProvider === 'WAVE' ? 'Wave' : 'Orange Money'} :{' '}
@@ -124,6 +131,7 @@ export default function MyOrders({ refreshKey }) {
           ))}
         </div>
       )}
+      <FeedbackForm />
     </main>
   )
 }

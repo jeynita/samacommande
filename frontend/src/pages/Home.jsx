@@ -1,3 +1,4 @@
+import AdminFeedback from '../components/AdminFeedback'
 import AdminPhotos from '../components/AdminPhotos'
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
@@ -259,6 +260,7 @@ export default function Home({ user, onLogout }) {
             <main className="mx-auto max-w-3xl px-4 pt-5">
               <AdminCouriers />
               <AdminPhotos />
+              <AdminFeedback />
             </main>
           ) : activeTab === 'orders' ? (
             <MyOrders refreshKey={refreshOrders} />
