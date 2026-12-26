@@ -1,3 +1,4 @@
+import PayLogo from '../components/PayLogo'
 import { useEffect, useState } from 'react'
 import { createOrder, getPaymentMethods, getProducts } from '../api'
 import { formatPrice } from '../lib/format'
@@ -93,7 +94,7 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated,
     return (
       <main className="mx-auto max-w-md px-4 pb-10 pt-8 text-center">
         <h1 className="text-2xl font-bold">{'Commande envoy\u00e9e'}</h1>
-        <p className="mt-6 text-sm text-[#6F6682]">{`Envoie par ${LABELS[order.paymentProvider]}`}</p>
+        <p className="mt-6 text-sm text-[#6F6682]">Envoie par <PayLogo method={order.paymentProvider} className="h-6" /></p>
         <p className="text-4xl font-extrabold">{formatPrice(order.total)}</p>
         <p className="mt-4 select-all text-3xl font-bold tracking-wide">{order.paymentNumber}</p>
         <button type="button" onClick={copy}
@@ -160,8 +161,8 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated,
               <div className="grid grid-cols-2 gap-2">
                 {methods.map((method) => (
                   <button key={method} type="button" aria-pressed={payment === method} onClick={() => setProvider(method)}
-                    className={`min-h-14 rounded-2xl font-bold ${payment === method ? 'bg-[#24163F] text-white' : 'bg-white'}`}>
-                    {LABELS[method]}
+                    className={`min-h-14 rounded-2xl font-bold ${payment === method ? 'border-2 border-brand bg-white' : 'border-2 border-transparent bg-white'}`}>
+                    <PayLogo method={method} />
                   </button>
                 ))}
               </div>

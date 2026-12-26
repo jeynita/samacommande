@@ -1,3 +1,4 @@
+import PayLogo from './PayLogo'
 import { useEffect, useState } from 'react'
 import { getMyOrders } from '../api'
 import { formatPrice } from '../lib/format'
@@ -39,7 +40,7 @@ export default function PendingPayment({ onOpen }) {
 
         <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-white/10 p-3 pl-4">
           <div className="min-w-0">
-            <p className="text-xs text-white/70">{method}</p>
+            <PayLogo method={order.paymentProvider} className="h-6" />
             <p className="select-all text-xl font-bold tracking-wide">{order.paymentNumber || 'Voir avec le livreur'}</p>
           </div>
           {order.paymentNumber && (

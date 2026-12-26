@@ -1,3 +1,4 @@
+import PayLogo from '../components/PayLogo'
 import FeedbackForm from '../components/FeedbackForm'
 import OrderSteps from '../components/OrderSteps'
 import { useEffect, useState } from 'react'
@@ -116,7 +117,7 @@ export default function MyOrders({ refreshKey }) {
               )}
               {order.status === 'PENDING_PAYMENT' && (
                 <p className="mt-4 rounded-2xl bg-[#F6F4FA] p-4 text-sm">
-                  {order.paymentProvider === 'WAVE' ? 'Wave' : 'Orange Money'} :{' '}
+                  <PayLogo method={order.paymentProvider} className="h-6" />{' '}
                   <strong className="select-all text-lg">{order.paymentNumber || 'voir avec le livreur'}</strong>
                 </p>
               )}
