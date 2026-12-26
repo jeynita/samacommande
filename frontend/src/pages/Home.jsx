@@ -1,5 +1,5 @@
 import AdminFeedback from '../components/AdminFeedback'
-import AdminPhotos from '../components/AdminPhotos'
+import AdminCatalog from '../components/AdminCatalog'
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
@@ -26,6 +26,7 @@ export default function Home({ user, onLogout }) {
   const [activeTab, setActiveTab] = useState('trips')
   const [refreshOrders, setRefreshOrders] = useState(0)
   const [refreshTrips, setRefreshTrips] = useState(0)
+  const [refreshShops, setRefreshShops] = useState(0)
   const [loading, setLoading] = useState(true)
   const [loadingShops, setLoadingShops] = useState(true)
   const [error, setError] = useState('')
@@ -72,7 +73,7 @@ export default function Home({ user, onLogout }) {
 
     loadShops()
     return () => { active = false }
-  }, [])
+  }, [refreshShops])
 
   useGSAP(() => {
     const reducedMotion = window.matchMedia(
@@ -259,7 +260,7 @@ export default function Home({ user, onLogout }) {
           ) : activeTab === 'admin' ? (
             <main className="mx-auto max-w-3xl px-4 pt-5">
               <AdminCouriers />
-              <AdminPhotos />
+              <AdminCatalog onChanged={() => setRefreshShops((value) => value + 1)} />
               <AdminFeedback />
             </main>
           ) : activeTab === 'orders' ? (

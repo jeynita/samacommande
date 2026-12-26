@@ -112,7 +112,7 @@ public class OrderService {
         int itemsTotal = 0;
 
         for (Product product : selectedProducts) {
-            if (!product.isAvailable()) {
+            if (!product.isAvailable() || !shop.isActive()) {
                 throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Le produit " + product.getName() + " n'est plus disponible."
                 );

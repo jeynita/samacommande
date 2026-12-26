@@ -78,7 +78,6 @@ export default function MyOrders({ refreshKey }) {
             <article key={order.id} className="rounded-3xl border border-[#F1E6F0] bg-white p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs text-[#6F6682]">Commande #{order.id}</p>
                   <h2 className="mt-1 font-bold">{order.shopName}</h2>
                 </div>
                 <span className="rounded-full bg-[#F8EFE7] px-3 py-1.5 text-xs font-semibold text-[#A9663F]">
