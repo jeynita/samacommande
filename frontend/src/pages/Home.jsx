@@ -1,3 +1,4 @@
+import Tour from '../components/Tour'
 import AdminFeedback from '../components/AdminFeedback'
 import AdminCatalog from '../components/AdminCatalog'
 import { useEffect, useRef, useState } from 'react'
@@ -126,6 +127,7 @@ export default function Home({ user, onLogout }) {
     <div ref={ref} className="min-h-dvh bg-[#FFFAF6] pb-28 text-[#24163F]">
       <Header user={user} onLogout={onLogout} onBecomeCourier={!user?.courier && !user?.admin ? () => { setSelectedShop(null); setActiveTab('trips'); setShowCourier(true); window.scrollTo(0, 0) } : null} />
       <NotifButton />
+      <Tour user={user} />
 
       {selectedShop ? (
         <TripDetails
@@ -299,7 +301,7 @@ export default function Home({ user, onLogout }) {
             />
           )}
 
-          <nav className="fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-full border border-[#F1E6F0] bg-white/90 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl">
+          <nav data-tour="nav" className="fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-full border border-[#F1E6F0] bg-white/90 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl">
             <div className="mx-auto flex max-w-lg items-center justify-around">
               <button
                 type="button"
