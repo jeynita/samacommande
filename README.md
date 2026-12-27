@@ -8,20 +8,33 @@ Application de courses entre étudiants sur le campus ESP/UCAD : un étudiant li
 
 **Étudiant**
 - Inscription et connexion par téléphone et PIN
-- Commande sur un trajet ouvert
+- Recherche d'un plat parmi toutes les boutiques
+- Commande sur un trajet ouvert, ou à nouveau à partir de la dernière (« Recommander »)
 - Paiement Wave ou Orange Money, transféré directement au livreur
 - Suivi de commande, annulation avant confirmation du paiement
 - Appel du livreur après paiement
+- Notifications, avec alerte optionnelle à chaque nouveau trajet
 - Envoi d'un avis
+- Visite guidée à la première utilisation
+- Demande pour devenir livreur, avec un seul numéro de paiement suffisant
 
 **Livreur** (validé par l'administrateur)
-- Publication et fermeture de trajets
+- Publication d'un trajet (heure de départ et boutiques) et fermeture
+- Nom, numéro et chambre de l'étudiant sur chaque commande
 - Confirmation des paiements et livraison
+- Annulation d'une commande non payée
 
 **Administrateur**
 - Validation des livreurs
-- Photos des boutiques et des produits
+- Gestion des boutiques, des produits et de leurs photos
 - Lecture des retours
+
+## Fonctionnement
+
+1. Le livreur publie un trajet.
+2. L'étudiant choisit ses produits et un trajet, puis commande.
+3. Il envoie le montant au livreur, qui confirme le paiement.
+4. Le livreur livre à la chambre et marque la commande comme livrée.
 
 ## Technologies
 
@@ -41,6 +54,8 @@ Prérequis : Java 25, Node.js 22, PostgreSQL.
 | APP_SECURITY_PIN_PEPPER | secret d'au moins 32 caractères, à conserver |
 | APP_SECURITY_JWT_SECRET | secret d'au moins 32 caractères |
 
+Les notifications demandent en plus une paire de clés push. Aucun secret ne doit être enregistré dans Git.
+
 Backend :
 
 ```
@@ -59,3 +74,7 @@ npm run dev
 Puis ouvrir http://localhost:5173.
 
 Pour créer un administrateur, inscrire un compte puis mettre `is_admin` à `true` dans la table `users`.
+
+## Auteure
+
+Dieynaba Baldé ([jeynita](https://github.com/jeynita))
