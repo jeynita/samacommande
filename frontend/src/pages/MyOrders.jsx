@@ -76,57 +76,55 @@ export default function MyOrders({ refreshKey }) {
       ) : (
         <div className="grid gap-4">
           {orders.map((order) => (
-            <article key={order.id} className="rounded-3xl border border-[#F1E6F0] bg-white p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="mt-1 font-bold">{order.shopName}</h2>
+            <article key={order.id} className="overflow-hidden bg-white">
+              <div className={`p-5 ${order.status === 'PENDING_PAYMENT' ? 'bg-[#FFC542] text-[#24163F]' : 'bg-[#24163F] text-white'}`}>
+                <p className="text-sm font-bold">{statusLabels[order.status] || order.status}</p>
+                <div className="mt-1 flex items-end justify-between gap-3">
+                  <h2 className="min-w-0 break-words text-2xl font-extrabold leading-tight">{order.shopName}</h2>
+                  <p className="shrink-0 text-2xl font-extrabold">{formatPrice(order.total)}</p>
                 </div>
-                <span className="rounded-full bg-[#F8EFE7] px-3 py-1.5 text-xs font-semibold text-[#A9663F]">
-                  {statusLabels[order.status] || order.status}
-                </span>
               </div>
 
-              <div className="my-4 space-y-2 border-y border-[#F0EEE9] py-4">
-                {order.items?.map((item) => (
-                  <div key={item.productId} className="flex justify-between gap-3 text-sm">
-                    <span className="text-[#625F58]">
-                      {item.quantity} × {item.productName}
-                    </span>
-                    <span className="font-medium">{formatPrice(item.subtotal)}</span>
+              <div className="p-5">
+                <OrderSteps status={order.status} />
+
+                {order.status === 'PENDING_PAYMENT' && (
+                  <div className="mt-4 rounded-2xl bg-[#F6F4FA] p-4 text-center">
+                    <PayLogo method={order.paymentProvider} className="h-7" />
+                    <p className="mt-1 select-all text-2xl font-bold tracking-wide">{order.paymentNumber || 'voir avec le livreur'}</p>
                   </div>
-                ))}
-              </div>
+                )}
 
-              <div className="flex justify-between text-sm text-[#6F6682]">
-                <span>Livraison</span>
-                <span>{formatPrice(order.deliveryFee)}</span>
-              </div>
-              <div className="mt-3 flex justify-between font-bold">
-                <span>Total</span>
-                <span className="text-[#C16D3D]">{formatPrice(order.total)}</span>
-              </div>
-              <p className="mt-3 text-xs text-[#6F6682]">
-                Livreur : {order.courierFirstName || 'À confirmer'} · Chambre {order.deliveryRoom}{order.deliveryPavilion}
-              </p>
-              <OrderSteps status={order.status} />
-              {['PAID', 'DELIVERING'].includes(order.status) && order.paymentNumber && (
-                <a href={`tel:${order.paymentNumber.replace(/\s/g, '')}`}
-                  className="mt-4 block w-full rounded-2xl border border-[#EAE7E0] py-3 text-center text-sm font-bold">
-                  Appeler le livreur
-                </a>
-              )}
-              {order.status === 'PENDING_PAYMENT' && (
-                <p className="mt-4 rounded-2xl bg-[#F6F4FA] p-4 text-sm">
-                  <PayLogo method={order.paymentProvider} className="h-6" />{' '}
-                  <strong className="select-all text-lg">{order.paymentNumber || 'voir avec le livreur'}</strong>
+                <ul className="mt-4 space-y-2 text-sm">
+                  {order.items?.map((item) => (
+                    <li key={item.productId} className="flex justify-between gap-3">
+                      <span>{item.quantity} × {item.productName}</span>
+                      <span className="font-semibold">{formatPrice(item.subtotal)}</span>
+                    </li>
+                  ))}
+                  <li className="flex justify-between gap-3 text-[#6F6682]">
+                    <span>Livraison</span>
+                    <span>{formatPrice(order.deliveryFee)}</span>
+                  </li>
+                </ul>
+
+                <p className="mt-4 border-t border-dashed border-[#DCD5E6] pt-3 text-sm text-[#6F6682]">
+                  Livreur : {order.courierFirstName || 'À confirmer'}. Livraison en chambre {order.deliveryRoom}{order.deliveryPavilion}.
                 </p>
-              )}
-              {order.status === 'PENDING_PAYMENT' && (
-                <button type="button" onClick={() => cancel(order.id)}
-                  className="mt-4 w-full rounded-xl border border-[#F1E6F0] px-4 py-3 text-sm font-semibold text-red-700">
-                  Annuler la commande
-                </button>
-              )}
+
+                {['PAID', 'DELIVERING'].includes(order.status) && order.paymentNumber && (
+                  <a href={`tel:${order.paymentNumber.replace(/\s/g, '')}`}
+                    className="mt-4 block w-full rounded-2xl bg-brand py-3.5 text-center text-sm font-bold text-white">
+                    Appeler le livreur
+                  </a>
+                )}
+                {order.status === 'PENDING_PAYMENT' && (
+                  <button type="button" onClick={() => cancel(order.id)}
+                    className="mt-3 min-h-11 w-full text-sm font-semibold text-red-700 underline">
+                    Annuler la commande
+                  </button>
+                )}
+              </div>
             </article>
           ))}
         </div>
