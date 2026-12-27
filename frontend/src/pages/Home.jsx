@@ -144,30 +144,37 @@ export default function Home({ user, onLogout }) {
 
               {showCourier && <div className="mb-6"><BecomeCourier /></div>}
 
+              <PendingPayment onOpen={() => setActiveTab('orders')} />
               {user?.courier && <CourierShortcut onOpen={() => setActiveTab('courier')} />}
 
-              <PendingPayment onOpen={() => setActiveTab('orders')} />
-              <Reorder
-                shops={shops}
-                onReorder={(shop, quantities) => {
-                  setChosenTrip(null)
-                  setReorder({ shopId: shop.id, quantities })
-                  setSelectedShop(shop)
-                }}
-              />
-
-
-              <section className="js-home-hero mb-6">
-                <p className="text-sm text-[#6F6682]">Bonjour {firstName}</p>
-                <h1 className="text-2xl font-bold tracking-tight">
-                  {'Qu\u2019est-ce qu\u2019on te livre ?'}
-                </h1>
+              <section className="js-home-hero hero mb-4">
+                <div className="relative z-10 max-w-[68%]">
+                  <p className="text-sm text-white/75">Bonjour {firstName}</p>
+                  <h1 className="mt-1 text-3xl font-extrabold leading-[1.08] sm:text-5xl">
+                    {'Qu\u2019est-ce qu\u2019on te livre ?'}
+                  </h1>
+                </div>
+                <div className="hero-plate" aria-hidden="true">
+                  {shops[0] && (
+                    <img key={shops[0].id} src={`/api/photos/shop/${shops[0].id}`} alt=""
+                      onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                  )}
+                </div>
               </section>
 
               <ProductSearch
                 shops={shops}
                 onSelect={(shop) => {
                   if (!chosenTrip?.shops?.includes(shop.name)) setChosenTrip(null)
+                  setSelectedShop(shop)
+                }}
+              />
+
+              <Reorder
+                shops={shops}
+                onReorder={(shop, quantities) => {
+                  setChosenTrip(null)
+                  setReorder({ shopId: shop.id, quantities })
                   setSelectedShop(shop)
                 }}
               />

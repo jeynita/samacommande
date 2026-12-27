@@ -17,8 +17,8 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     entries.filter((e) => e.isIntersecting).forEach((e, i) => {
       observer.unobserve(e.target)
       gsap.to(e.target, {
-        y: 0, scale: 1, rotate: 0, opacity: 1,
-        duration: 0.6, delay: i * 0.08, ease: 'back.out(1.7)',
+        y: 0, opacity: 1,
+        duration: 0.35, delay: i * 0.05, ease: 'power2.out',
         clearProps: 'transform,opacity',
       })
     })
@@ -26,10 +26,10 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 
   let timer
   const scan = () => {
-    document.querySelectorAll('main article').forEach((el, i) => {
+    document.querySelectorAll('main article').forEach((el) => {
       if (seen.has(el)) return
       seen.add(el)
-      gsap.set(el, { y: 40, scale: 0.94, rotate: i % 2 ? 1.5 : -1.5, opacity: 0 })
+      gsap.set(el, { y: 16, opacity: 0 })
       observer.observe(el)
     })
     clearTimeout(timer)
