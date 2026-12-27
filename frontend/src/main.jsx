@@ -1,3 +1,4 @@
+import './offline'
 import './motion'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

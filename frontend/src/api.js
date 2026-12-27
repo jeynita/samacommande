@@ -65,6 +65,7 @@ export const me = () => request('/api/auth/me')
 export const logout = () => {
   setToken(null)
   unsubscribe()
+  window.caches?.delete('sama-data')
 }
 
 export const getShops = () => request('/api/shops')
