@@ -30,8 +30,11 @@ export default function AdminCouriers() {
       {list?.length === 0 && <p className="text-sm">Aucune demande en attente.</p>}
 
       {list?.map((c) => (
-        <article key={c.userId} className="mb-3 rounded-3xl bg-white p-5 shadow-sm">
-          <p className="text-lg font-bold">{c.firstName} {c.lastName}</p>
+        <article key={c.userId} className="mb-3 bg-white p-5">
+          <div className="mb-3 flex items-center gap-3">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#24163F] text-lg font-bold text-[#FFC542]">{c.firstName?.[0]?.toUpperCase()}</span>
+            <p className="min-w-0 break-words text-lg font-bold">{c.firstName} {c.lastName}</p>
+          </div>
           {c.paymentAccounts.map((a) => (
             <p key={a.paymentProvider} className="text-sm">
               {a.paymentProvider === 'WAVE' ? 'Wave' : 'Orange Money'} :{' '}

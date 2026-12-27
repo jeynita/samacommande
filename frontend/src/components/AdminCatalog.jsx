@@ -13,7 +13,7 @@ async function toJpeg(file, width, height) {
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8))
 }
 
-const field = 'min-h-11 w-full min-w-0 border border-[#EAE7E0] px-3 text-base'
+const field = 'min-h-11 w-full min-w-0 bg-[#F6F4FA] px-3 text-base'
 const link = 'min-h-11 shrink-0 px-1 text-sm font-semibold underline'
 const actions = 'flex shrink-0 flex-col items-end'
 
@@ -40,7 +40,7 @@ function Photo({ kind, item, onError }) {
   }
 
   return (
-    <label className="grid size-12 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-2xl bg-brand/10 text-xl font-bold text-brand"
+    <label className="grid size-16 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-2xl bg-brand/10 text-xl font-bold text-brand"
       aria-label={`Photo de ${item.name}`}>
       {sending ? '\u2026' : missing ? '+' : (
         <img src={`/api/photos/${kind}/${item.id}?v=${version}`} alt=""
@@ -118,7 +118,7 @@ export default function AdminCatalog({ onChanged }) {
       )}
 
       {shops?.map((shop) => (
-        <div key={shop.id} className="border-b border-[#F1E6F0] py-2">
+        <div key={shop.id} className="mt-3 rounded-2xl border-2 border-[#F1ECF6] p-3">
           {editing === `shop-${shop.id}` ? (
             <Editor initial={shop} submitLabel="OK" onCancel={() => setEditing('')}
               onSubmit={({ name }) => run(() => saveShop({ id: shop.id, name, active: shop.active }))} />
@@ -143,7 +143,7 @@ export default function AdminCatalog({ onChanged }) {
           )}
 
           {openId === shop.id && (
-            <div className="pl-4">
+            <div className="mt-3 border-t border-dashed border-[#DCD5E6] pt-2">
               {shop.products.map((product) => editing === `product-${product.id}` ? (
                 <Editor key={product.id} initial={product} withPrice submitLabel="OK"
                   onCancel={() => setEditing('')}
