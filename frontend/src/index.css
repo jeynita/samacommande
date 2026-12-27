@@ -76,3 +76,14 @@ button.bg-brand { border-radius: 16px; }
 .ticket-stub { display: flex; width: 6.5rem; flex-shrink: 0; flex-direction: column; align-items: center;
   justify-content: center; padding: 12px 8px; text-align: center; border-right: 3px dashed #F6F4FA; }
 .ticket-stub span:nth-last-child(2) { font-family: "Bricolage Grotesque", "DM Sans", sans-serif; }
+
+/* formulaire de trajet */
+#root input.d3-time { background: #F6F4FA; font-family: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif; font-weight: 700;
+  letter-spacing: .02em; font-variant-numeric: tabular-nums; border-radius: 18px; }
+/* l'icone native reste cliquable, invisible, sous la nouvelle */
+input.d3-time::-webkit-calendar-picker-indicator { position: absolute; right: 10px; width: 44px; height: 44px; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+
+#root button.d3-tile { border: 2px solid transparent; border-radius: 22px; background: #fff; box-shadow: 0 10px 30px -12px rgb(36 22 63 / .18); }
+#root button.d3-tile[aria-pressed="true"] { border-color: #E2470F; }
+#root button.d3-tile[aria-pressed="false"] { opacity: .65; }
+#root button.d3-publish { background: #E2470F; }

@@ -2,40 +2,29 @@ import MyTrips from '../components/MyTrips'
 import { useEffect, useState } from 'react'
 import { createTrip, getMyCourierProfile, getShops } from '../api'
 import CourierOrders from '../components/CourierOrders'
+import { formatPrice } from '../lib/format'
 
+const hour = (date) => date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
-function todayDate() {
+// L'heure saisie vaut pour aujourd'hui, ou pour demain si elle est déjà passée
+function departure(time) {
+  if (!time) return null
+  const [h, m] = time.split(':').map(Number)
   const date = new Date()
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate())
-}
-
-function timeToDate(time, previousDay = false) {
-  const date = todayDate()
-  const [hours, minutes] = time.split(':').map(Number)
-  date.setHours(hours, minutes, 0, 0)
-  if (previousDay) date.setDate(date.getDate() - 1)
+  date.setHours(h, m, 0, 0)
+  if (date <= new Date()) date.setDate(date.getDate() + 1)
   return date
 }
 
-function formatTime(date) {
-  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
-}
-
 export default function CourierTrips({ onCreated }) {
-
   const [profile, setProfile] = useState(null)
   const [shops, setShops] = useState([])
-  const [departure, setDeparture] = useState('')
-  const [closing, setClosing] = useState('')
-  const [closingPreviousDay, setClosingPreviousDay] = useState(false)
-  const [closingManuallySet, setClosingManuallySet] = useState(false)
-  const [maxOrders, setMaxOrders] = useState('10')
-  const [selectedShops, setSelectedShops] = useState([])
+  const [time, setTime] = useState('')
+  const [excluded, setExcluded] = useState([])
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-
 
   useEffect(() => {
     Promise.all([getMyCourierProfile(), getShops()])
@@ -47,100 +36,26 @@ export default function CourierTrips({ onCreated }) {
       .finally(() => setLoading(false))
   }, [])
 
-  function suggestClosing(time) {
-    if (!time) return
-
-    const date = timeToDate(time)
-    date.setMinutes(date.getMinutes() - 30)
-
-    setClosing(formatTime(date))
-    setClosingPreviousDay(date.getDate() !== todayDate().getDate())
-    setClosingManuallySet(false)
-  }
-
-  function handleDepartureChange(value) {
-    setDeparture(value)
-    if (!closingManuallySet) suggestClosing(value)
-    setError('')
-    setSuccess('')
-  }
-
-  function resetClosingSuggestion() {
-    if (departure) suggestClosing(departure)
-  }
-
-  function toggleShop(id) {
-    setSelectedShops((current) => {
-      const alreadySelected = current.includes(id)
-
-      const next = alreadySelected
-        ? current.filter((shopId) => shopId !== id)
-        : [...current, id]
-
-      return next
-    })
-
-    setError('')
-  }
-
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     setSuccess('')
 
-    if (!departure || !closing) {
-      setError('Choisis ton heure de départ et vérifie la clôture des commandes.')
-      return
-    }
-
-    const departureDate = timeToDate(departure)
-    const closingDate = timeToDate(closing, closingPreviousDay)
-
-    if (departureDate <= new Date()) {
-      setError('L’heure de départ doit être dans le futur.')
-      return
-    }
-
-    if (closingDate >= departureDate) {
-      setError('La clôture des commandes doit précéder ton départ.')
-      return
-    }
-
-    if (closingDate <= new Date()) {
-      setError('L’heure de clôture est déjà passée. Choisis une autre heure.')
-      return
-    }
-
-    if (selectedShops.length === 0) {
-      setError('Sélectionne au moins une boutique.')
-      return
-    }
-
-    if (maxOrders.trim() && (!Number.isInteger(Number(maxOrders)) || Number(maxOrders) < 1)) {
-      setError('La capacité doit être un nombre entier supérieur à zéro.')
-      return
-    }
-
-    const payload = {
-      departsAt: departureDate.toISOString(),
-      closesAt: closingDate.toISOString(),
-      shopIds: selectedShops,
-      ...(maxOrders.trim() ? { maxOrders: Number(maxOrders) } : {}),
-    }
+    const shopIds = shops.map((shop) => shop.id).filter((id) => !excluded.includes(id))
+    if (!shopIds.length) return setError('Choisis au moins une boutique.')
+    const closing = departure(time)
+    if (!closing) return setError('Choisis l\u2019heure de ton départ.')
 
     try {
       setSubmitting(true)
-      await createTrip(payload)
-
+      await createTrip({
+        // les commandes ferment à l'heure du départ (le serveur veut un départ après la fermeture)
+        departsAt: new Date(closing.getTime() + 60000).toISOString(),
+        closesAt: closing.toISOString(),
+        shopIds,
+      })
       setSuccess('Ton trajet est publié !')
-      setDeparture('')
-      setClosing('')
-      setClosingPreviousDay(false)
-      setClosingManuallySet(false)
-      setMaxOrders('10')
-      setSelectedShops([])
-
-      if (onCreated) onCreated()
+      onCreated?.()
     } catch (err) {
       setError(err.message || 'La publication a échoué.')
     } finally {
@@ -186,79 +101,63 @@ export default function CourierTrips({ onCreated }) {
     )
   }
 
+  const closing = departure(time)
+  const tomorrow = closing && closing.getDate() !== new Date().getDate()
+
   return (
-    <main className="min-h-screen bg-[#FFFAF6] px-4 pb-32 pt-5 text-[#24163F]">
+    <main className="min-h-screen px-4 pb-32 pt-5 text-[#24163F]">
       <div className="mx-auto max-w-xl">
         <CourierOrders />
         <MyTrips key={success} />
-        <h1 className="mb-4 text-2xl font-bold">Nouveau trajet</h1>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <section className="rounded-3xl border border-[#F1E6F0] bg-white p-5">
-            <div className="grid grid-cols-2 gap-3">
-              <label className="text-sm font-semibold">
-                {'D\u00e9part'}
-                <input type="time" required value={departure}
-                  onChange={(e) => handleDepartureChange(e.target.value)}
-                  className="mt-2 w-full rounded-2xl bg-[#F7F1FA] p-3 text-xl font-bold" />
-              </label>
-              <label className="text-sm font-semibold">
-                Fin des commandes
-                <input type="time" required value={closing}
-                  onChange={(e) => { setClosing(e.target.value); setClosingPreviousDay(false); setClosingManuallySet(true) }}
-                  className="mt-2 w-full rounded-2xl bg-[#F7F1FA] p-3 text-xl font-bold" />
-              </label>
-            </div>
-            <p className="mt-3 text-sm text-[#6F6682]">
-              {closingManuallySet ? 'Aujourd\u2019hui.' : 'Aujourd\u2019hui. Fin des commandes 30 min avant le d\u00e9part.'}
-              {closingPreviousDay && ' La fin des commandes tombe la veille.'}
-            </p>
-            {closingManuallySet && (
-              <button type="button" onClick={resetClosingSuggestion} disabled={!departure}
-                className="mt-1 py-2 text-sm font-semibold text-brand underline">
-                {'Remettre 30 min avant'}
-              </button>
-            )}
-          </section>
+        <h2 className="mb-3 text-2xl font-bold">Nouveau trajet</h2>
+        <form onSubmit={handleSubmit} className="d3-card space-y-5 rounded-3xl bg-white p-5">
+          <label className="block text-lg font-bold">
+            {'Tu pars récupérer les commandes quand ?'}
+            <span className="relative mt-3 block">
+              <input type="time" required value={time}
+                onChange={(e) => { setTime(e.target.value); setError(''); setSuccess('') }}
+                className="d3-time h-16 w-full pl-5 pr-16 text-3xl" />
+              <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-2xl bg-white text-brand shadow-md">
+                <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3.5 2" />
+                </svg>
+              </span>
+            </span>
+          </label>
 
-          <section className="rounded-3xl border border-[#F1E6F0] bg-white p-5">
-            <h2 className="font-bold">Commandes maximum</h2>
-            <div className="mt-3 grid grid-cols-5 gap-2">
-              {['5', '10', '15', '20', ''].map((value) => (
-                <button key={value || 'max'} type="button" onClick={() => setMaxOrders(value)}
-                  aria-label={value || 'Sans limite'} aria-pressed={maxOrders === value}
-                  className={`min-h-12 rounded-2xl text-sm font-bold ${maxOrders === value ? 'bg-[#24163F] text-white' : 'bg-[#F7F1FA]'}`}>
-                  {value || '\u221e'}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="rounded-3xl border border-[#F1E6F0] bg-white p-5">
-            <h2 className="font-bold">Boutiques</h2>
-            {shops.length === 0 && <p className="mt-2 text-sm">Aucune boutique disponible.</p>}
-            <div className="mt-3 grid grid-cols-2 gap-2">
+          <fieldset>
+            <legend className="mb-2 font-bold">Boutiques</legend>
+            <div className="grid grid-cols-2 gap-2">
               {shops.map((shop) => {
-                const selected = selectedShops.includes(shop.id)
+                const on = !excluded.includes(shop.id)
                 return (
-                  <button key={shop.id} type="button" onClick={() => toggleShop(shop.id)} aria-pressed={selected}
-                    className={`min-h-14 rounded-2xl border-2 px-3 text-sm font-bold ${selected ? 'border-brand bg-brand/10 text-brand' : 'border-transparent bg-[#F7F1FA]'}`}>
-                    {selected && '\u2713 '}{shop.name}
+                  <button key={shop.id} type="button" aria-pressed={on}
+                    onClick={() => { setExcluded((list) => on ? [...list, shop.id] : list.filter((id) => id !== shop.id)); setError(''); setSuccess('') }}
+                    className="d3-tile overflow-hidden text-left text-sm font-bold">
+                    <span className="relative grid h-20 place-items-center bg-[#24163F] text-3xl text-[#FFC542]">
+                      <span className="col-start-1 row-start-1">{shop.name.charAt(0)}</span>
+                      <img src={`/api/photos/shop/${shop.id}`} alt="" loading="lazy"
+                        onError={(e) => { e.currentTarget.style.display = 'none' }}
+                        className="col-start-1 row-start-1 h-20 w-full object-cover" />
+                      {on && <span aria-hidden="true" className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-brand text-base text-white shadow-lg">{'\u2713'}</span>}
+                    </span>
+                    <span className="block truncate px-3 py-2">{shop.name}</span>
                   </button>
                 )
               })}
             </div>
-          </section>
+          </fieldset>
 
           {error && <p role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
           {success && <p role="status" className="rounded-2xl bg-green-50 p-4 text-sm font-semibold text-green-800">{success}</p>}
 
-          <div>
-            <button type="submit" disabled={submitting || shops.length === 0}
-              className="w-full rounded-2xl bg-brand py-4 font-bold text-white shadow-lg disabled:opacity-50">
-              {submitting ? 'Publication...' : 'Publier mon trajet'}
-            </button>
-          </div>
+          <button type="submit" disabled={submitting || !shops.length}
+            className="d3-publish w-full rounded-2xl bg-brand py-4 text-lg font-bold text-white disabled:opacity-50">
+            {submitting ? 'Publication...' : tomorrow ? 'Publier pour demain' : 'Publier'}
+            <span className="block text-xs font-medium">{`Livraison ${formatPrice(profile.defaultFee)}`}</span>
+          </button>
         </form>
       </div>
     </main>
