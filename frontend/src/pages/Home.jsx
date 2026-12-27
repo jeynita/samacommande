@@ -283,6 +283,10 @@ export default function Home({ user, onLogout }) {
             </main>
           ) : activeTab === 'admin' ? (
             <main className="mx-auto max-w-3xl px-4 pt-5">
+              <header className="hero mb-6">
+                <h1 className="text-3xl font-extrabold">Administration</h1>
+                <p className="mt-1 text-sm text-white/75">Livreurs, boutiques et retours.</p>
+              </header>
               <AdminCouriers />
               <AdminCatalog onChanged={() => setRefreshShops((value) => value + 1)} />
               <AdminFeedback />
