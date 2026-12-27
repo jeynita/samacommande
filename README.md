@@ -73,8 +73,6 @@ npm run dev
 
 Puis ouvrir http://localhost:5173.
 
-Pour créer un administrateur, inscrire un compte puis mettre `is_admin` à `true` dans la table `users`.
-
 ## Auteure
 
 Dieynaba Baldé ([jeynita](https://github.com/jeynita))
