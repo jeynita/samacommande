@@ -92,11 +92,16 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated,
 
   if (order) {
     return (
-      <main className="mx-auto max-w-md px-4 pb-10 pt-8 text-center">
-        <h1 className="text-2xl font-bold">{'Commande envoy\u00e9e'}</h1>
-        <p className="mt-6 text-sm text-[#6F6682]">Envoie par <PayLogo method={order.paymentProvider} className="h-6" /></p>
-        <p className="text-4xl font-extrabold">{formatPrice(order.total)}</p>
-        <p className="mt-4 select-all text-3xl font-bold tracking-wide">{order.paymentNumber}</p>
+      <main className="mx-auto max-w-md px-4 pb-10 pt-6 text-center">
+        <div className="rounded-[32px] bg-[#24163F] p-6 text-white">
+          <h1 className="text-2xl font-bold">{'Commande envoy\u00e9e'}</h1>
+          <p className="mt-1 text-sm text-white/75">{'Il reste \u00e0 payer le livreur.'}</p>
+          <p className="mt-5 text-5xl font-extrabold text-[#FFC542]">{formatPrice(order.total)}</p>
+          <div className="mt-5 rounded-2xl bg-white p-4 text-[#24163F]">
+            <PayLogo method={order.paymentProvider} className="h-8" />
+            <p className="mt-2 select-all text-3xl font-bold tracking-wide">{order.paymentNumber}</p>
+          </div>
+        </div>
         <button type="button" onClick={copy}
           className="mt-4 w-full rounded-2xl bg-brand py-4 font-bold text-white">
           {copied ? 'Num\u00e9ro copi\u00e9' : 'Copier le num\u00e9ro'}
@@ -110,33 +115,40 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated,
 
   return (
     <main className="mx-auto max-w-3xl px-4 pb-40 pt-5">
-      <button type="button" onClick={onBack} className="min-h-11 text-sm font-bold text-brand">
-        {'\u2190 Retour'}
-      </button>
-      <h1 className="mb-4 text-3xl font-bold">{shop.name}</h1>
+      <header className="relative mb-5 h-40 overflow-hidden rounded-[32px] bg-[#24163F] text-white sm:h-56">
+        <img src={`/api/photos/shop/${shop.id}`} alt="" className="h-full w-full object-cover"
+          onError={(e) => { e.currentTarget.style.display = 'none' }} />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#160D29] via-[#160D29]/40 to-transparent" />
+        <button type="button" onClick={onBack}
+          className="absolute left-3 top-3 min-h-11 rounded-full bg-white px-4 text-sm font-bold text-[#24163F]">
+          Retour
+        </button>
+        <h1 className="absolute inset-x-5 bottom-4 truncate text-3xl font-extrabold">{shop.name}</h1>
+      </header>
 
       {loading && <p className="text-sm">Chargement...</p>}
       {!loading && !products.length && <p className="text-sm">Aucun produit pour le moment.</p>}
 
-      <div className="grid gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {products.map((product) => (
-          <article key={product.id} className="flex items-center gap-3 rounded-3xl bg-white p-3">
-            <ProductPhoto id={product.id} name={product.name} />
-            <div className="min-w-0 flex-1">
-              <p className="font-bold">{product.name}</p>
-              <p className="text-sm text-[#6F6682]">{formatPrice(product.price)}</p>
+          <article key={product.id} className="flex min-w-0 flex-col bg-white p-2">
+            <ProductPhoto id={product.id} name={product.name} className="aspect-square w-full rounded-[22px] text-5xl" />
+            <p className="mt-2 px-1 font-bold leading-snug">{product.name}</p>
+            <p className="px-1 text-lg font-extrabold text-[#B93606]">{formatPrice(product.price)}</p>
+            <div className="mt-auto pt-2">
+              {quantities[product.id] > 0 ? (
+                <div className="flex items-center justify-between rounded-full bg-[#24163F] text-white">
+                  <button type="button" aria-label={`Retirer ${product.name}`} onClick={() => change(product.id, -1)}
+                    className="size-11 text-xl font-bold">{'\u2212'}</button>
+                  <span className="font-bold text-[#FFC542]" aria-live="polite">{quantities[product.id]}</span>
+                  <button type="button" aria-label={`Ajouter ${product.name}`} onClick={() => change(product.id, 1)}
+                    className="size-11 text-xl font-bold">+</button>
+                </div>
+              ) : (
+                <button type="button" aria-label={`Ajouter ${product.name}`} onClick={() => change(product.id, 1)}
+                  className="min-h-11 w-full rounded-full bg-brand/10 text-sm font-bold text-[#B93606]">Ajouter</button>
+              )}
             </div>
-            {quantities[product.id] > 0 && (
-              <>
-                <button type="button" aria-label="Retirer" onClick={() => change(product.id, -1)}
-                  className="grid size-11 shrink-0 place-items-center rounded-full bg-[#F6F4FA] font-bold">
-                  {'\u2212'}
-                </button>
-                <span className="font-bold">{quantities[product.id]}</span>
-              </>
-            )}
-            <button type="button" aria-label="Ajouter" onClick={() => change(product.id, 1)}
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-brand/10 font-bold text-brand">+</button>
           </article>
         ))}
       </div>
@@ -149,8 +161,13 @@ export default function TripDetails({ shop, trips, user, onBack, onOrderCreated,
             {available.map((t) => (
               <button key={t.id} type="button" aria-pressed={trip?.id === t.id} onClick={() => setTripId(t.id)}
                 className={`flex min-h-14 items-center justify-between rounded-2xl border-2 bg-white px-4 text-left font-bold ${trip?.id === t.id ? 'border-brand' : 'border-transparent'}`}>
-                <span>{t.courierFirstName}</span>
-                <span>{formatPrice(t.deliveryFee)}</span>
+                <span>
+                  <span className="block">{t.courierFirstName}</span>
+                  <span className="block text-sm font-medium text-[#6F6682]">
+                    {`Ferme \u00e0 ${new Date(t.closesAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`}
+                  </span>
+                </span>
+                <span>{`Livraison ${formatPrice(t.deliveryFee)}`}</span>
               </button>
             ))}
           </div>
